@@ -707,17 +707,30 @@ async function renderPageInto(wrap, zoomMultiplier) {
   const doc = docs.find((d) => d.id === docId);
   if (!doc) return;
   const page = doc.pageProxies[num];
-  const canvas = wrap.querySelector('canvas');
+  const oldCanvas = wrap.querySelector('canvas');
   const cssWidth = wrap.clientWidth || 800;
   const baseViewport = page.getViewport({ scale: 1 });
   const outputScale = Math.min((window.devicePixelRatio || 1) * 1.6 * zoomMultiplier, MAX_OUTPUT_SCALE);
   const scale = (cssWidth * outputScale) / baseViewport.width;
   const viewport = page.getViewport({ scale });
 
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  const ctx = canvas.getContext('2d');
+  // Rendu "en coulisses" dans un nouveau canvas, invisible tant qu'il
+  // n'est pas terminé. L'ancienne image (même floue ou d'une autre
+  // taille) reste affichée jusqu'au dernier moment : on l'échange
+  // seulement une fois le nouveau rendu 100% prêt, donc jamais de
+  // flash blanc ni de disparition pendant un zoom ou un défilement.
+  const newCanvas = document.createElement('canvas');
+  newCanvas.width = viewport.width;
+  newCanvas.height = viewport.height;
+  const ctx = newCanvas.getContext('2d');
   await page.render({ canvasContext: ctx, viewport }).promise;
+
+  if (oldCanvas && oldCanvas.parentNode === wrap) {
+    wrap.replaceChild(newCanvas, oldCanvas);
+  } else {
+    wrap.insertBefore(newCanvas, wrap.firstChild);
+  }
+
   wrap.classList.add('loaded');
   wrap.dataset.rendered = '1';
   wrap.dataset.renderedZoom = String(zoomMultiplier);
@@ -827,7 +840,9 @@ function applyAppZoom(newZoom, commit) {
 }
 
 function rerenderVisibleAtZoom(zoom) {
-  currentRenderZoom = Math.min(Math.max(zoom, 1), MAX_RENDER_ZOOM);
+  const clamped = Math.min(Math.max(zoom, 1), MAX_RENDER_ZOOM);
+  if (Math.abs(clamped - currentRenderZoom) < 0.03) return; // déjà à jour, rien à refaire
+  currentRenderZoom = clamped;
   const viewerRect = viewer.getBoundingClientRect();
   document.querySelectorAll('.page-wrap.loaded').forEach((wrap) => {
     const r = wrap.getBoundingClientRect();
