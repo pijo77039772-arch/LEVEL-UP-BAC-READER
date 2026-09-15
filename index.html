@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Level Up BAC — Lecteur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+  :root {
+    --navy: #0B1A2C;
+    --navy-light: #14314f;
+    --navy-lighter: #1c3f63;
+    --green: #1F6D45;
+    --gold: #F4C542;
+    --cream: #F7F5EF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--navy);
+    font-family: 'Montserrat', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #fff;
+  }
+  #app-shell { display: flex; flex-direction: column; height: 100%; }
+
+  /* ---------- Barre du haut ---------- */
+  #topbar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 16px;
+    background: linear-gradient(180deg, var(--navy) 0%, #0d1f34 100%);
+    border-bottom: 1px solid var(--navy-lighter);
+    position: relative; z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+  #topbar .logo-btn {
+    background: none; border: none; padding: 0; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 8px;
+  }
+  #topbar .logo-btn:hover { filter: brightness(1.15); }
+  #topbar img { height: 28px; display: block; }
+  #topbar .home-hint { font-size: 11px; color: #7d93ac; }
+  #topbar .topbar-right { display: flex; align-items: center; gap: 10px; }
+  #topbar .icon-btn {
+    background: var(--navy-light); border: none; color: #cbd7e6;
+    width: 32px; height: 32px; border-radius: 8px; font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  #topbar .icon-btn:hover { background: var(--navy-lighter); color: var(--gold); }
+  #topbar .pageinfo {
+    font-size: 12.5px; color: #cbd7e6; background: var(--navy-light);
+    padding: 5px 12px; border-radius: 20px; font-weight: 600;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+
+  /* ---------- Barre d'onglets (plusieurs fichiers ouverts) ---------- */
+  #tabbar {
+    display: none;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #0d1f34;
+    border-bottom: 1px solid var(--navy-lighter);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #tabbar::-webkit-scrollbar { height: 4px; }
+  .tab {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--navy-light);
+    color: #b9c7d8;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    max-width: 180px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab .tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab .tab-close {
+    opacity: 0.6; font-size: 13px; line-height: 1; padding: 2px;
+  }
+  .tab .tab-close:hover { opacity: 1; }
+  .tab.active {
+    background: var(--green);
+    color: #fff;
+    border-color: rgba(255,255,255,0.25);
+  }
+  .tab-add {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 1px dashed var(--navy-lighter);
+    color: #cbd7e6;
+    border-radius: 8px;
+    width: 32px; height: 32px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab-add:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ---------- Écran d'accueil / sélection de fichier (fenêtre modale) ---------- */
+  #picker-screen {
+    display: none;
+    position: fixed; inset: 0; z-index: 50;
+    flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(ellipse at top, #123456 0%, var(--navy) 55%);
+  }
+  #picker-card {
+    background: var(--cream);
+    border-radius: 22px;
+    padding: 40px 32px 32px 32px;
+    width: 100%; max-width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  #picker-card img { width: 100%; max-width: 300px; height: auto; margin-bottom: 18px; }
+  #picker-card p { color: #35506e; font-size: 14.5px; line-height: 1.5; margin: 0 0 26px 0; }
+  .btn {
+    background: var(--green);
+    color: #fff; border: none; border-radius: 12px;
+    padding: 14px 26px; font-size: 15.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:active { opacity: 0.85; }
+  #picker-back-link { display: none; margin-top: 16px; }
+  #picker-back-link a {
+    color: #35506e; font-size: 13px; text-decoration: none; font-weight: 600;
+  }
+  #picker-back-link a:hover { text-decoration: underline; }
+
+  #file-input { display: none; }
+
+  /* ---------- Zone de lecture ---------- */
+  #viewer {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--navy);
+    position: relative;
+  }
+  #viewer::-webkit-scrollbar { width: 9px; }
+  #viewer::-webkit-scrollbar-track { background: transparent; }
+  #viewer::-webkit-scrollbar-thumb { background: var(--navy-lighter); border-radius: 5px; }
+  #viewer::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+  .pages-container {
+    margin: 0 auto;
+    padding: 16px 10px 48px 10px;
+  }
+  .page-wrap {
+    position: relative;
+    width: 100%;
+    margin-bottom: 18px;
+    background: var(--navy-light);
+    border-radius: 10px;
+    overflow: hidden;
+    /* Laisse le navigateur ignorer complètement la mise en page/peinture
+       des pages hors écran (comme une liste virtualisée) : gain de
+       fluidité important sur un ebook long, surtout sur un téléphone
+       ou un PC peu puissant. */
+    content-visibility: auto;
+    contain-intrinsic-size: 700px 900px;
+  }
+  .page-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .page-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--navy-lighter);
+  }
+  .page-wrap.loaded::before { display: none; }
+
+  /* Couche de texte invisible superposée à l'image de la page, pour
+     pouvoir sélectionner / copier le texte du PDF comme dans un
+     lecteur normal. Le texte visible reste celui dessiné dans le
+     canvas ; cette couche ne sert qu'à la sélection. */
+  .textLayer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    line-height: 1;
+    z-index: 1;
+    opacity: 1;
+  }
+  .textLayer span, .textLayer br {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+  }
+  .textLayer ::selection { background: rgba(244,197,66,0.35); }
+
+  .hotspot {
+    position: absolute;
+    z-index: 2;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .calibration .hotspot { border-color: rgba(244,197,66,0.9); background: rgba(244,197,66,0.16); }
+  .hotspot.pressed { background: rgba(244,197,66,0.20); border-color: rgba(244,197,66,0.7); }
+
+  /* ---------- Scanner QR "à la Google Lens" : boîte déplaçable et
+     redimensionnable directement sur la page affichée, pas de caméra.
+     On lit les pixels déjà rendus dans le canvas de la page. ---------- */
+  #scanner-btn {
+    position: fixed;
+    left: 14px;
+    bottom: 18px;
+    z-index: 35;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: var(--green);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(31,109,69,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #scanner-btn.active { background: var(--gold); color: var(--navy); }
+
+  #scan-box {
+    display: none;
+    position: fixed;
+    z-index: 60;
+    border: 3px dashed var(--gold);
+    border-radius: 14px;
+    background: rgba(244,197,66,0.10);
+    touch-action: none;
+    cursor: move;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #scan-box.detected {
+    border-style: solid;
+    background: rgba(31,109,69,0.18);
+  }
+  #scan-box-hint {
+    position: absolute;
+    left: 50%; top: -30px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  #scan-box-close {
+    position: absolute;
+    top: -14px; right: -14px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    border: 2px solid var(--cream);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #scan-box-resize {
+    position: absolute;
+    right: -12px; bottom: -12px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--navy);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  #scan-result {
+    display: none;
+    position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 61;
+    background: var(--cream);
+    border-radius: 18px 18px 0 0;
+    padding: 20px 20px 26px 20px;
+    text-align: center;
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.35);
+  }
+  #scan-result-text {
+    color: #14314f;
+    font-size: 12.5px;
+    font-family: 'Montserrat', monospace;
+    word-break: break-all;
+    margin: 0 0 14px 0;
+  }
+  #scan-result .btn { width: 100%; }
+
+  /* ---------- Contrôle de zoom flottant ---------- */
+  #zoom-controls {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--navy-light);
+    border-radius: 12px;
+    padding: 4px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  }
+  #zoom-controls button {
+    width: 34px; height: 34px;
+    border: none; border-radius: 9px;
+    background: transparent;
+    color: #cbd7e6;
+    font-size: 19px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #zoom-controls button:hover { background: var(--navy-lighter); color: var(--gold); }
+  #zoom-label {
+    font-size: 12px; font-weight: 600; color: #cbd7e6;
+    padding: 0 8px; min-width: 42px; text-align: center;
+    cursor: pointer;
+  }
+
+  #calib-banner {
+    display: none;
+    background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 700;
+    padding: 8px 14px; text-align: center; letter-spacing: 0.02em;
+  }
+  #calib-readout {
+    display: none;
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--navy-light); color: #fff; padding: 10px 16px; border-radius: 8px;
+    font-size: 13px; z-index: 60; max-width: 90%; text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  }
+
+  /* ---------- Aperçu du lien (survol / appui maintenu) ---------- */
+  #link-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 60;
+    background: var(--navy);
+    color: var(--gold);
+    border: 1px solid var(--navy-lighter);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: 'Montserrat', monospace;
+    max-width: 320px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="picker-screen">
+  <div id="picker-card">
+    <img src="data:image/webp;base64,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" alt="Level Up BAC" />
+    <p id="picker-text">Choisissez le fichier PDF de l'ebook pour l'ouvrir et le parcourir.</p>
+    <button class="btn" id="picker-choose-btn">Choisir le PDF</button>
+    <div id="picker-back-link"><a href="#" id="picker-back-link-a">← Retour à la lecture</a></div>
+  </div>
+  <input type="file" id="file-input" accept="application/pdf" />
+</div>
+
+<div id="app-shell">
+  <div id="calib-banner">MODE CALIBRATION ACTIF — appuyez sur chaque QR code pour lire ses coordonnées</div>
+
+  <div id="topbar" style="display:none">
+    <button class="logo-btn" id="home-btn" title="Retour à l'accueil / importer un autre PDF">
+      <img src="data:image/webp;base64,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" alt="Level Up BAC" />
+    </button>
+    <div class="topbar-right">
+      <button class="icon-btn" id="fullscreen-btn" title="Plein écran (Échap pour revenir en arrière)">⛶</button>
+      <span class="pageinfo" id="pageinfo">Page 1 / 1</span>
+    </div>
+  </div>
+
+  <div id="tabbar">
+    <!-- les onglets (un par fichier ouvert) sont ajoutés ici en JS -->
+    <button class="tab-add" id="tab-add-btn" title="Ouvrir un autre PDF">+</button>
+  </div>
+
+  <div id="viewer"></div>
+  <button id="scanner-btn" title="Scanner un QR code">📷</button>
+  <div id="zoom-controls" style="display:none">
+    <button id="zoom-out-btn" title="Zoom arrière">−</button>
+    <span id="zoom-label">100%</span>
+    <button id="zoom-in-btn" title="Zoom avant">+</button>
+  </div>
+
+  <div id="scan-box">
+    <div id="scan-box-hint">Faites glisser sur le QR code</div>
+    <button id="scan-box-close" title="Fermer">✕</button>
+    <div id="scan-box-resize" title="Redimensionner"></div>
+  </div>
+  <div id="scan-result">
+    <p id="scan-result-text"></p>
+    <button class="btn" id="scan-result-open-btn">Ouvrir la vidéo</button>
+  </div>
+</div>
+
+<div id="calib-readout"></div>
+<div id="link-tooltip"></div>
+
+<script>
+/* ================================================================
+   1) ZONES QR CODES (HOTSPOTS)
+   - page   : numéro de page (1 = première page)
+   - x, y   : coin haut-gauche de la zone, en fraction (0 à 1)
+   - w, h   : largeur/hauteur de la zone, en fraction (0 à 1)
+   - url    : lien vidéo à ouvrir
+
+   Pour trouver ces valeurs : activez CALIBRATION_MODE ci-dessous,
+   appuyez sur chaque QR code, notez les coordonnées affichées.
+
+   NOTE : ces zones s'appliquent par numéro de page à l'intérieur de
+   CHAQUE fichier ouvert (si vous ouvrez plusieurs PDF différents
+   avec des QR codes à des endroits différents, adaptez au besoin).
+   ================================================================ */
+const HOTSPOTS = [
+  { page: 1, x: 0.68, y: 0.08, w: 0.18, h: 0.10, url: "https://www.youtube.com/watch?v=EXEMPLE_1" },
+  { page: 3, x: 0.10, y: 0.75, w: 0.18, h: 0.10, url: "https://www.youtube.com/watch?v=EXEMPLE_2" },
+];
+
+/* Passez à true pour repérer les coordonnées, puis repassez à false
+   avant de donner le fichier à vos lecteurs. */
+const CALIBRATION_MODE = false;
+
+/* ================================================================ */
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const viewer = document.getElementById('viewer');
+const tabbar = document.getElementById('tabbar');
+const tabAddBtn = document.getElementById('tab-add-btn');
+const pageInfoEl = document.getElementById('pageinfo');
+const tooltip = document.getElementById('link-tooltip');
+const fileInput = document.getElementById('file-input');
+
+if (CALIBRATION_MODE) {
+  document.getElementById('calib-banner').style.display = 'block';
+  document.body.classList.add('calibration');
+}
+
+/* ================================================================
+   2) GESTION MULTI-FICHIERS (onglets, façon "fenêtres")
+   ================================================================ */
+let docs = [];        // { id, name, pdfDoc, pageProxies:{}, container, numPages, currentPage, tabEl }
+let activeDocId = null;
+let nextDocId = 1;
+
+function showPicker() {
+  const hasDocs = docs.length > 0;
+  document.getElementById('picker-text').textContent = hasDocs
+    ? "Choisissez un autre fichier PDF à ouvrir dans un nouvel onglet."
+    : "Choisissez le fichier PDF de l'ebook pour l'ouvrir et le parcourir.";
+  document.getElementById('picker-choose-btn').textContent = hasDocs ? 'Ajouter un PDF' : 'Choisir le PDF';
+  document.getElementById('picker-back-link').style.display = hasDocs ? 'block' : 'none';
+  document.getElementById('picker-screen').style.display = 'flex';
+}
+function hidePicker() {
+  document.getElementById('picker-screen').style.display = 'none';
+}
+
+document.getElementById('picker-choose-btn').addEventListener('click', () => fileInput.click());
+document.getElementById('home-btn').addEventListener('click', showPicker);
+
+/* ----------------------------------------------------------------
+   Plein écran : bouton dédié + Échap pour revenir en arrière.
+   Échap quitte déjà le plein écran nativement dans tous les
+   navigateurs ; on écoute quand même l'événement pour garder
+   l'icône du bouton synchronisée avec l'état réel.
+   ---------------------------------------------------------------- */
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+async function toggleFullscreen() {
+  const el = document.documentElement;
+  try {
+    if (!isFullscreen()) {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  } catch (err) {
+    console.warn('Plein écran indisponible sur cet appareil :', err);
+  }
+}
+
+function updateFullscreenIcon() {
+  fullscreenBtn.textContent = isFullscreen() ? '⤢' : '⛶';
+}
+
+fullscreenBtn.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', updateFullscreenIcon);
+document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+// Filet de sécurité : Échap ramène explicitement à l'état normal,
+// même si un navigateur particulier ne le ferait pas déjà tout seul.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && isFullscreen()) {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+});
+document.getElementById('tab-add-btn').addEventListener('click', () => fileInput.click());
+document.getElementById('picker-back-link-a').addEventListener('click', (e) => {
+  e.preventDefault();
+  hidePicker();
+});
+
+fileInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  fileInput.value = ''; // permet de resélectionner le même fichier plus tard
+  if (!file) return;
+  await openNewFile(file);
+});
+
+async function openNewFile(file) {
+  const buffer = await file.arrayBuffer();
+  const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+  const id = nextDocId++;
+  const container = document.createElement('div');
+  container.className = 'pages-container';
+  container.style.display = 'none';
+  viewer.appendChild(container);
+
+  const doc = {
+    id,
+    name: file.name.replace(/\.pdf$/i, ''),
+    pdfDoc,
+    pageProxies: {},
+    container,
+    numPages: pdfDoc.numPages,
+    currentPage: 1,
+  };
+  docs.push(doc);
+  setContainerWidths(appZoomLevel);
+
+  addTab(doc);
+  await buildPagesForDoc(doc);
+
+  document.getElementById('topbar').style.display = 'flex';
+  tabbar.style.display = 'flex';
+  viewer.style.display = 'block';
+  document.getElementById('zoom-controls').style.display = 'flex';
+  document.getElementById('scanner-btn').style.display = 'flex';
+  hidePicker();
+  switchToDoc(id);
+}
+
+function addTab(doc) {
+  const tab = document.createElement('button');
+  tab.className = 'tab';
+  tab.dataset.docId = String(doc.id);
+
+  const label = document.createElement('span');
+  label.className = 'tab-label';
+  label.textContent = doc.name;
+
+  const close = document.createElement('span');
+  close.className = 'tab-close';
+  close.textContent = '✕';
+  close.title = 'Fermer ce fichier';
+  close.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeDoc(doc.id);
+  });
+
+  tab.appendChild(label);
+  tab.appendChild(close);
+  tab.addEventListener('click', () => switchToDoc(doc.id));
+
+  tabbar.insertBefore(tab, tabAddBtn);
+  doc.tabEl = tab;
+}
+
+function switchToDoc(id) {
+  activeDocId = id;
+  docs.forEach((d) => {
+    const isActive = d.id === id;
+    d.container.style.display = isActive ? 'block' : 'none';
+    if (d.tabEl) d.tabEl.classList.toggle('active', isActive);
+  });
+  const doc = docs.find((d) => d.id === id);
+  if (doc) pageInfoEl.textContent = `Page ${doc.currentPage} / ${doc.numPages}`;
+}
+
+function closeDoc(id) {
+  const idx = docs.findIndex((d) => d.id === id);
+  if (idx === -1) return;
+  const doc = docs[idx];
+  doc.container.remove();
+  if (doc.tabEl) doc.tabEl.remove();
+  docs.splice(idx, 1);
+
+  if (activeDocId === id) {
+    if (docs.length > 0) {
+      switchToDoc(docs[docs.length - 1].id);
+    } else {
+      activeDocId = null;
+      document.getElementById('topbar').style.display = 'none';
+      tabbar.style.display = 'none';
+      viewer.style.display = 'none';
+      document.getElementById('zoom-controls').style.display = 'none';
+      document.getElementById('scanner-btn').style.display = 'none';
+      showPicker();
+    }
+  }
+}
+
+/* ================================================================
+   3) CONSTRUCTION ET RENDU DES PAGES (défilement vertical continu,
+      rendu différé à l'approche de l'écran)
+   ================================================================ */
+async function buildPagesForDoc(doc) {
+  for (let num = 1; num <= doc.numPages; num++) {
+    const page = await doc.pdfDoc.getPage(num);
+    doc.pageProxies[num] = page;
+    const baseViewport = page.getViewport({ scale: 1 });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'page-wrap';
+    wrap.dataset.docId = String(doc.id);
+    wrap.dataset.pageNum = String(num);
+    wrap.style.aspectRatio = `${baseViewport.width} / ${baseViewport.height}`;
+
+    const canvas = document.createElement('canvas');
+    wrap.appendChild(canvas);
+
+    const textLayerDiv = document.createElement('div');
+    textLayerDiv.className = 'textLayer';
+    wrap.appendChild(textLayerDiv);
+
+    HOTSPOTS.filter((h) => h.page === num).forEach((h) => {
+      const el = document.createElement('div');
+      el.className = 'hotspot';
+      el.style.left = (h.x * 100) + '%';
+      el.style.top = (h.y * 100) + '%';
+      el.style.width = (h.w * 100) + '%';
+      el.style.height = (h.h * 100) + '%';
+      attachHotspot(el, h.url);
+      wrap.appendChild(el);
+    });
+
+    doc.container.appendChild(wrap);
+    renderObserver.observe(wrap);
+    pageTrackObserver.observe(wrap);
+  }
+}
+
+/* Niveau de zoom "maison" (indépendant du zoom natif du navigateur,
+   désactivé volontairement plus haut car il ne fonctionne pas en
+   plein écran). currentRenderZoom pilote la résolution de dessin ;
+   appZoomLevel pilote la taille affichée des pages. Les deux sont
+   maintenus égaux : on redessine net à chaque palier de zoom. */
+let currentRenderZoom = 1;
+let appZoomLevel = 1;
+const MIN_APP_ZOOM = 1;
+const MAX_APP_ZOOM = 3;
+const MAX_RENDER_ZOOM = MAX_APP_ZOOM;
+// Plafond de résolution du canvas, en multiple de la largeur CSS
+// affichée : évite des canvas énormes (lenteur, mémoire) même sur un
+// écran très dense zoomé à fond.
+const MAX_OUTPUT_SCALE = 4;
+
+async function renderPageInto(wrap, zoomMultiplier) {
+  zoomMultiplier = Math.min(Math.max(zoomMultiplier || currentRenderZoom, 1), MAX_RENDER_ZOOM);
+  const docId = parseInt(wrap.dataset.docId, 10);
+  const num = parseInt(wrap.dataset.pageNum, 10);
+  const doc = docs.find((d) => d.id === docId);
+  if (!doc) return;
+  const page = doc.pageProxies[num];
+  const canvas = wrap.querySelector('canvas');
+  const cssWidth = wrap.clientWidth || 800;
+  const baseViewport = page.getViewport({ scale: 1 });
+  const outputScale = Math.min((window.devicePixelRatio || 1) * 1.6 * zoomMultiplier, MAX_OUTPUT_SCALE);
+  const scale = (cssWidth * outputScale) / baseViewport.width;
+  const viewport = page.getViewport({ scale });
+
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  wrap.classList.add('loaded');
+  wrap.dataset.rendered = '1';
+  wrap.dataset.renderedZoom = String(zoomMultiplier);
+
+  // Couche de texte sélectionnable, alignée en pixels CSS (pas la
+  // résolution du canvas) pour correspondre exactement à la taille
+  // affichée de la page.
+  try {
+    const textLayerDiv = wrap.querySelector('.textLayer');
+    const cssViewport = page.getViewport({ scale: cssWidth / baseViewport.width });
+    textLayerDiv.innerHTML = '';
+    textLayerDiv.style.width = cssViewport.width + 'px';
+    textLayerDiv.style.height = cssViewport.height + 'px';
+    textLayerDiv.style.setProperty('--scale-factor', cssViewport.scale);
+    const textContent = await page.getTextContent();
+    const task = pdfjsLib.renderTextLayer({
+      textContentSource: textContent,
+      container: textLayerDiv,
+      viewport: cssViewport,
+      textDivs: [],
+    });
+    await task.promise;
+  } catch (err) {
+    // La sélection de texte est un plus ; si elle échoue pour une page,
+    // l'affichage du PDF lui-même n'est pas impacté.
+    console.warn('Sélection de texte indisponible pour cette page :', err);
+  }
+}
+
+/* Libère la mémoire des pages loin de l'écran (canvas vidé) pour
+   rester fluide sur un ebook long ou un téléphone peu puissant ;
+   elles se redessinent automatiquement en y revenant. */
+function unloadFarPages() {
+  const viewerRect = viewer.getBoundingClientRect();
+  const margin = viewerRect.height * 3;
+  document.querySelectorAll('.page-wrap.loaded').forEach((wrap) => {
+    const r = wrap.getBoundingClientRect();
+    const farAway = r.bottom < viewerRect.top - margin || r.top > viewerRect.bottom + margin;
+    if (farAway) {
+      const canvas = wrap.querySelector('canvas');
+      canvas.width = 0;
+      canvas.height = 0;
+      const textLayerDiv = wrap.querySelector('.textLayer');
+      if (textLayerDiv) textLayerDiv.innerHTML = '';
+      wrap.classList.remove('loaded');
+      wrap.dataset.rendered = '0';
+    }
+  });
+}
+let unloadTimer = null;
+viewer.addEventListener('scroll', () => {
+  clearTimeout(unloadTimer);
+  unloadTimer = setTimeout(unloadFarPages, 400);
+}, { passive: true });
+
+const renderObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    const wrap = entry.target;
+    if (wrap.dataset.rendered === '1' && wrap.dataset.renderedZoom === String(currentRenderZoom)) return;
+    renderPageInto(wrap, currentRenderZoom);
+  });
+}, { root: viewer, rootMargin: '800px 0px', threshold: 0.01 });
+
+const pageTrackObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+      const docId = parseInt(entry.target.dataset.docId, 10);
+      const num = parseInt(entry.target.dataset.pageNum, 10);
+      const doc = docs.find((d) => d.id === docId);
+      if (!doc) return;
+      doc.currentPage = num;
+      if (docId === activeDocId) {
+        pageInfoEl.textContent = `Page ${num} / ${doc.numPages}`;
+      }
+    }
+  });
+}, { root: viewer, threshold: [0.5] });
+
+/* ----------------------------------------------------------------
+   Zoom "maison" : pincement à deux doigts, Ctrl + molette, et
+   boutons +/-. Fonctionne aussi en plein écran (contrairement au
+   zoom natif du navigateur, désactivé exprès plus haut car les
+   navigateurs le bloquent généralement en plein écran).
+   On agrandit la largeur réelle des pages (pas un simple transform
+   visuel) : le défilement natif du conteneur permet alors de se
+   déplacer dans la page zoomée, sans code de "pan" à la main.
+   ---------------------------------------------------------------- */
+const zoomLabel = document.getElementById('zoom-label');
+
+function setContainerWidths(zoom) {
+  const baseWidth = Math.min(viewer.clientWidth - 4, 900);
+  docs.forEach((d) => {
+    d.container.style.width = (baseWidth * zoom) + 'px';
+  });
+}
+
+let zoomCommitTimer = null;
+function applyAppZoom(newZoom, commit) {
+  appZoomLevel = Math.min(Math.max(newZoom, MIN_APP_ZOOM), MAX_APP_ZOOM);
+  setContainerWidths(appZoomLevel);
+  if (zoomLabel) zoomLabel.textContent = Math.round(appZoomLevel * 100) + '%';
+  if (commit) {
+    clearTimeout(zoomCommitTimer);
+    zoomCommitTimer = setTimeout(() => rerenderVisibleAtZoom(appZoomLevel), 180);
+  }
+}
+
+function rerenderVisibleAtZoom(zoom) {
+  currentRenderZoom = Math.min(Math.max(zoom, 1), MAX_RENDER_ZOOM);
+  const viewerRect = viewer.getBoundingClientRect();
+  document.querySelectorAll('.page-wrap.loaded').forEach((wrap) => {
+    const r = wrap.getBoundingClientRect();
+    const isVisible = r.bottom > viewerRect.top && r.top < viewerRect.bottom;
+    if (isVisible) {
+      renderPageInto(wrap, currentRenderZoom);
+    } else {
+      wrap.dataset.rendered = '0';
+    }
+  });
+}
+
+document.getElementById('zoom-in-btn')?.addEventListener('click', () => applyAppZoom(appZoomLevel + 0.25, true));
+document.getElementById('zoom-out-btn')?.addEventListener('click', () => applyAppZoom(appZoomLevel - 0.25, true));
+zoomLabel?.addEventListener('click', () => applyAppZoom(1, true));
+
+// Ctrl/Cmd + molette (PC)
+viewer.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  applyAppZoom(appZoomLevel - e.deltaY * 0.0025, false);
+  clearTimeout(zoomCommitTimer);
+  zoomCommitTimer = setTimeout(() => rerenderVisibleAtZoom(appZoomLevel), 250);
+}, { passive: false });
+
+// Pincement à deux doigts (mobile / tablette)
+let pinchStartDist = 0, pinchStartZoom = 1;
+viewer.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    pinchStartDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    pinchStartZoom = appZoomLevel;
+  }
+}, { passive: true });
+
+viewer.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchStartDist > 0) {
+    const d = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    applyAppZoom(pinchStartZoom * (d / pinchStartDist), false);
+  }
+}, { passive: true });
+
+viewer.addEventListener('touchend', (e) => {
+  if (e.touches.length < 2 && pinchStartDist > 0) {
+    pinchStartDist = 0;
+    clearTimeout(zoomCommitTimer);
+    zoomCommitTimer = setTimeout(() => rerenderVisibleAtZoom(appZoomLevel), 180);
+  }
+});
+
+window.addEventListener('resize', () => setContainerWidths(appZoomLevel));
+
+/* ================================================================
+   4) HOTSPOTS QR — ouverture de la vidéo
+   ================================================================
+   IMPORTANT : l'ouverture (window.open) doit être déclenchée de
+   façon SYNCHRONE, directement depuis l'événement utilisateur
+   (touchend / click), jamais depuis un setTimeout différé — sinon
+   les navigateurs mobiles bloquent silencieusement l'ouverture en
+   la prenant pour un pop-up non désiré. C'est ce qui empêchait
+   l'appui long de fonctionner : seul un minuteur restait pour
+   détecter la durée de l'appui, mais l'ouverture elle-même se fait
+   ici au relâchement (touchend / mouseup / click), donc toujours
+   dans la fenêtre d'action "de confiance" du navigateur.
+   ================================================================ */
+function openHotspot(url) {
+  window.open(url, '_blank', 'noopener');
+}
+
+/* ================================================================
+   5) SCANNER QR "à la Google Lens" — solution alternative au
+   clic/double-clic sur l'image du QR code dans le PDF. Pas de
+   caméra : une boîte déplaçable et redimensionnable se pose
+   directement sur la page affichée. On lit les pixels déjà rendus
+   dans le canvas de la page sous cette boîte (comme une capture
+   d'écran ciblée), et on tente de décoder un QR code dedans en
+   continu pendant qu'on la déplace.
+
+   IMPORTANT sur les popups : même si la détection est automatique,
+   on n'ouvre PAS la vidéo automatiquement (le navigateur bloquerait
+   un window.open() qui ne suit pas un clic direct). Un bouton
+   "Ouvrir la vidéo" apparaît une fois le code détecté ; c'est ce
+   clic, direct et synchrone, qui ouvre la vidéo.
+   ================================================================ */
+const scannerBtn = document.getElementById('scanner-btn');
+const scanBox = document.getElementById('scan-box');
+const scanBoxHint = document.getElementById('scan-box-hint');
+const scanBoxResize = document.getElementById('scan-box-resize');
+const scanResultEl = document.getElementById('scan-result');
+const scanResultText = document.getElementById('scan-result-text');
+
+let scanBoxActive = false;
+let lastDetectedText = null;
+
+function openScanBox() {
+  if (typeof jsQR !== 'function') {
+    alert("Le module de scan n'a pas pu se charger (vérifiez la connexion internet au premier lancement).");
+    return;
+  }
+  scanBoxActive = true;
+  scannerBtn.classList.add('active');
+  scanResultEl.style.display = 'none';
+  lastDetectedText = null;
+  scanBox.classList.remove('detected');
+  scanBoxHint.style.display = 'block';
+
+  const vr = viewer.getBoundingClientRect();
+  const size = Math.min(200, vr.width * 0.55, vr.height * 0.55);
+  scanBox.style.width = size + 'px';
+  scanBox.style.height = size + 'px';
+  scanBox.style.left = (vr.left + vr.width / 2 - size / 2) + 'px';
+  scanBox.style.top = (vr.top + vr.height / 2 - size / 2) + 'px';
+  scanBox.style.display = 'block';
+
+  scheduleScanBoxDecode();
+}
+
+function closeScanBox() {
+  scanBoxActive = false;
+  scannerBtn.classList.remove('active');
+  scanBox.style.display = 'none';
+  scanResultEl.style.display = 'none';
+}
+
+scannerBtn.addEventListener('click', () => {
+  if (scanBoxActive) closeScanBox(); else openScanBox();
+});
+document.getElementById('scan-box-close').addEventListener('click', closeScanBox);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && scanBoxActive) closeScanBox();
+});
+
+/* --- Décodage : lit les pixels du canvas de page sous la boîte --- */
+function decodeScanBoxRegion() {
+  if (!scanBoxActive) return;
+  const boxRect = scanBox.getBoundingClientRect();
+  const cx = boxRect.left + boxRect.width / 2;
+  const cy = boxRect.top + boxRect.height / 2;
+
+  // La boîte elle-même est au-dessus du canvas (z-index plus élevé) :
+  // il faut la masquer un instant pour que elementFromPoint atteigne
+  // ce qu'il y a dessous, sinon elle se détecte elle-même.
+  const prevDisplay = scanBox.style.display;
+  scanBox.style.display = 'none';
+  const elAtCenter = document.elementFromPoint(cx, cy);
+  scanBox.style.display = prevDisplay;
+
+  const wrap = elAtCenter ? elAtCenter.closest('.page-wrap') : null;
+  const canvas = wrap ? wrap.querySelector('canvas') : null;
+  if (!canvas || !canvas.width) {
+    if (scanBox.classList.contains('detected')) {
+      scanBox.classList.remove('detected');
+      scanResultEl.style.display = 'none';
+      lastDetectedText = null;
+    }
+    return;
+  }
+
+  const canvasRect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / canvasRect.width;
+  const scaleY = canvas.height / canvasRect.height;
+  let sx = Math.round((boxRect.left - canvasRect.left) * scaleX);
+  let sy = Math.round((boxRect.top - canvasRect.top) * scaleY);
+  let sw = Math.round(boxRect.width * scaleX);
+  let sh = Math.round(boxRect.height * scaleY);
+  sx = Math.max(0, Math.min(sx, canvas.width - 1));
+  sy = Math.max(0, Math.min(sy, canvas.height - 1));
+  sw = Math.max(1, Math.min(sw, canvas.width - sx));
+  sh = Math.max(1, Math.min(sh, canvas.height - sy));
+
+  let imageData;
+  try {
+    imageData = canvas.getContext('2d').getImageData(sx, sy, sw, sh);
+  } catch (err) {
+    return;
+  }
+
+  const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+  if (code && code.data) {
+    if (code.data !== lastDetectedText) {
+      lastDetectedText = code.data;
+      scanResultText.textContent = code.data;
+      scanResultEl.style.display = 'block';
+    }
+    scanBox.classList.add('detected');
+    scanBoxHint.style.display = 'none';
+  } else if (lastDetectedText !== null) {
+    lastDetectedText = null;
+    scanBox.classList.remove('detected');
+    scanResultEl.style.display = 'none';
+    scanBoxHint.style.display = 'block';
+  }
+}
+
+let scanBoxRAF = null;
+function scheduleScanBoxDecode() {
+  if (scanBoxRAF) return;
+  scanBoxRAF = requestAnimationFrame(() => {
+    scanBoxRAF = null;
+    decodeScanBoxRegion();
+  });
+}
+
+document.getElementById('scan-result-open-btn').addEventListener('click', () => {
+  const text = scanResultText.textContent;
+  closeScanBox();
+  openHotspot(text); // appel synchrone dans le clic : jamais bloqué
+});
+
+/* --- Déplacement et redimensionnement (souris + doigt, via Pointer Events) --- */
+let scanDragState = null;
+scanBox.addEventListener('pointerdown', (e) => {
+  if (e.target === scanBoxResize || e.target.id === 'scan-box-close') return;
+  scanBox.setPointerCapture(e.pointerId);
+  const rect = scanBox.getBoundingClientRect();
+  scanDragState = { startX: e.clientX, startY: e.clientY, startLeft: rect.left, startTop: rect.top };
+});
+scanBox.addEventListener('pointermove', (e) => {
+  if (!scanDragState) return;
+  const dx = e.clientX - scanDragState.startX;
+  const dy = e.clientY - scanDragState.startY;
+  scanBox.style.left = (scanDragState.startLeft + dx) + 'px';
+  scanBox.style.top = (scanDragState.startTop + dy) + 'px';
+  scheduleScanBoxDecode();
+});
+function endScanDrag() { scanDragState = null; }
+scanBox.addEventListener('pointerup', endScanDrag);
+scanBox.addEventListener('pointercancel', endScanDrag);
+
+let scanResizeState = null;
+scanBoxResize.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  scanBoxResize.setPointerCapture(e.pointerId);
+  const rect = scanBox.getBoundingClientRect();
+  scanResizeState = { startX: e.clientX, startY: e.clientY, startW: rect.width, startH: rect.height };
+});
+scanBoxResize.addEventListener('pointermove', (e) => {
+  if (!scanResizeState) return;
+  e.stopPropagation();
+  const dx = e.clientX - scanResizeState.startX;
+  const dy = e.clientY - scanResizeState.startY;
+  const newW = Math.max(60, scanResizeState.startW + dx);
+  const newH = Math.max(60, scanResizeState.startH + dy);
+  scanBox.style.width = newW + 'px';
+  scanBox.style.height = newH + 'px';
+  scheduleScanBoxDecode();
+});
+function endScanResize(e) { e.stopPropagation(); scanResizeState = null; }
+scanBoxResize.addEventListener('pointerup', endScanResize);
+scanBoxResize.addEventListener('pointercancel', endScanResize);
+
+// Redécoder aussi pendant le défilement/zoom (la boîte reste fixe à
+// l'écran, mais le contenu dessous peut changer).
+viewer.addEventListener('scroll', () => { if (scanBoxActive) scheduleScanBoxDecode(); }, { passive: true });
+
+function showTooltip(url, x, y) {
+  tooltip.textContent = url;
+  tooltip.style.left = (x + 14) + 'px';
+  tooltip.style.top = (y + 14) + 'px';
+  tooltip.style.display = 'block';
+}
+function moveTooltip(x, y) {
+  tooltip.style.left = (x + 14) + 'px';
+  tooltip.style.top = (y + 14) + 'px';
+}
+function hideTooltip() {
+  tooltip.style.display = 'none';
+}
+
+function attachHotspot(el, url) {
+  const MOVE_THRESHOLD = 14;
+  const DOUBLE_TAP_MS = 350;
+  const DOUBLE_TAP_DIST = 32;
+
+  // --- Doigt (mobile / tablette tactile) : double-tap pour lancer ---
+  let startX = 0, startY = 0, moved = false, touchActive = false;
+  let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    startX = t.clientX; startY = t.clientY;
+    moved = false; touchActive = true;
+    el.classList.add('pressed');
+    showTooltip(url, t.clientX, t.clientY);
+  }, { passive: true });
+
+  el.addEventListener('touchmove', (e) => {
+    if (!touchActive || !e.touches[0]) return;
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - startX) > MOVE_THRESHOLD || Math.abs(t.clientY - startY) > MOVE_THRESHOLD) {
+      moved = true;
+      el.classList.remove('pressed');
+      hideTooltip();
+    }
+  }, { passive: true });
+
+  el.addEventListener('touchend', (e) => {
+    el.classList.remove('pressed');
+    touchActive = false;
+    e.preventDefault(); // empêche le clic fantôme + le menu contextuel
+    if (moved) { hideTooltip(); return; }
+
+    const touch = e.changedTouches[0];
+    const now = Date.now();
+    const isDoubleTap = touch
+      && (now - lastTapTime) < DOUBLE_TAP_MS
+      && Math.abs(touch.clientX - lastTapX) < DOUBLE_TAP_DIST
+      && Math.abs(touch.clientY - lastTapY) < DOUBLE_TAP_DIST;
+
+    if (isDoubleTap) {
+      lastTapTime = 0;
+      showTooltip(url, touch.clientX, touch.clientY);
+      openHotspot(url); // appel synchrone dans touchend : jamais bloqué par le navigateur
+      setTimeout(hideTooltip, 1200);
+    } else {
+      lastTapTime = now;
+      if (touch) { lastTapX = touch.clientX; lastTapY = touch.clientY; }
+      // Un seul tap : on affiche juste le lien quelques instants (pas de lancement).
+      setTimeout(hideTooltip, 1400);
+    }
+  });
+
+  el.addEventListener('touchcancel', () => {
+    touchActive = false;
+    el.classList.remove('pressed');
+    hideTooltip();
+  });
+
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // --- Souris (PC) : aperçu du lien au survol/clic maintenu,
+  //     double-clic pour afficher le lien ET lancer la vidéo.
+  //     Détection manuelle (pas seulement l'événement "dblclick" du
+  //     navigateur, trop strict sur la précision du pointeur) : on
+  //     compare simplement l'horodatage entre deux clics successifs. ---
+  let lastMouseClickTime = 0;
+  el.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    el.classList.add('pressed');
+    showTooltip(url, e.clientX, e.clientY);
+  });
+  el.addEventListener('mousemove', (e) => {
+    if (tooltip.style.display === 'block') moveTooltip(e.clientX, e.clientY);
+  });
+  el.addEventListener('mouseup', () => {
+    el.classList.remove('pressed');
+  });
+  el.addEventListener('mouseleave', () => {
+    el.classList.remove('pressed');
+    hideTooltip();
+  });
+  el.addEventListener('click', (e) => {
+    if (e.pointerType === 'touch') return;
+    const now = Date.now();
+    if (now - lastMouseClickTime < 450) {
+      lastMouseClickTime = 0;
+      showTooltip(url, e.clientX, e.clientY);
+      openHotspot(url); // appel synchrone dans le clic : jamais bloqué
+      setTimeout(hideTooltip, 1200);
+    } else {
+      lastMouseClickTime = now;
+      // Simple clic : on laisse juste l'aperçu du lien affiché un instant.
+      setTimeout(hideTooltip, 1400);
+    }
+  });
+}
+
+// Mode calibration : afficher les coordonnées au tap sur une page
+viewer.addEventListener('click', (e) => {
+  if (!CALIBRATION_MODE) return;
+  if (e.target.closest('.hotspot')) return;
+  const wrap = e.target.closest('.page-wrap');
+  if (!wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+  const readout = document.getElementById('calib-readout');
+  readout.style.display = 'block';
+  readout.textContent = `page: ${wrap.dataset.pageNum}   x: ${x.toFixed(3)}   y: ${y.toFixed(3)}`;
+});
+
+// Premier écran affiché au chargement
+showPicker();
+</script>
+
+</body>
+</html>
