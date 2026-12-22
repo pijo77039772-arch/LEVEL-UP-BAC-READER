@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<link rel="icon" type="image/png" href="icon-192.png?v=4">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin>
 <style>
   :root {
     --navy: #0B1A2C;
@@ -630,7 +630,21 @@
   .page-wrap canvas { transform: translateZ(0); }
   #viewer { touch-action: pan-x pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .textLayer { display: none; }
-  .qr-auto { box-shadow: none; border-radius: 10px; animation: qrHint 1.6s ease-out 2; }
+  .qr-auto { box-shadow: none; border-radius: 10px; animation: none; border: 2.5px solid #23a06a; background: rgba(35,160,106,0.06); overflow: visible; }
+  .qr-auto::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; border: 2.5px solid #23a06a;
+    animation: qrBreath 1.8s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
+  @keyframes qrBreath { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.22); opacity: 0; } }
+  .qr-hand { position: absolute; left: -32px; bottom: 6px; width: 34px; height: 34px; color: #fff; pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); animation: qrHand 1.4s ease-in-out infinite; z-index: 3; }
+  .qr-hand svg { width: 100%; height: 100%; fill: #1b3a5c; stroke: #fff; stroke-width: 1.4; }
+  @keyframes qrHand { 0%,100% { transform: translate(0,0) rotate(-12deg); } 50% { transform: translate(-10px,-12px) rotate(-12deg) scale(.92); } }
+  .qr-tag { position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+    background: #23a06a; color: #fff; font: 700 12px var(--ui); padding: 4px 10px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    animation: qrTag 1.4s ease-in-out infinite; z-index: 3; }
+  .qr-auto.side-r .qr-tag { left: auto; right: 0; transform: none; animation: none; }
+  .qr-auto.side-l .qr-tag { left: 0; transform: none; animation: none; }
+  .qr-auto.side-l .qr-hand { left: auto; right: -30px; transform: scaleX(-1); animation: none; }
+  @keyframes qrTag { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.07); } }
   .qr-auto:active { background: rgba(35,160,106,0.14); }
   @keyframes qrHint { 0% { box-shadow: 0 0 0 0 rgba(35,160,106,.55); } 100% { box-shadow: 0 0 0 16px rgba(35,160,106,0); } }
   .qr-auto.tapped { animation: qrTap .5s ease-out; }
@@ -676,7 +690,7 @@
   .ava-svg { overflow: visible; animation: avaBob 2.6s ease-in-out infinite; }
   .ava-svg.tired { animation: avaBob 4s ease-in-out infinite; filter: saturate(.5); }
   @keyframes avaBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  .ava-eyes { animation: blink 4.5s infinite; transform-origin: 60px 47px; }
+  .ava-eyes { animation: blink 4.5s infinite; transform-origin: 60px 54px; }
   @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
   .ava-aura { animation: aura 2.2s ease-in-out infinite; transform-origin: 60px 66px; }
   @keyframes aura { 0%,100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
@@ -727,9 +741,130 @@
   .lv-burst { position: absolute; left: 50%; top: 75px; }
   .lv-burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: burst 1s ease-out forwards; }
   @keyframes burst { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(360deg); opacity: 0; } }
+
+  .ava-opt { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ava-opt > span { width: 64px; flex: none; text-align: left; font-size: 12px; color: rgba(255,255,255,.6); }
+  .ava-opt .ava-colors { margin: 0; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+  .ava-opt .ava-colors button { width: 28px; height: 28px; }
+  .ava-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ava-chips button { min-width: 42px; height: 42px; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,.06); color: #fff; font: 600 13px var(--ui); padding: 3px; }
+  .ava-chips button.on { border-color: #F4C542; }
+  .ava-chips .ava-svg { animation: none; }
+  .ava-cap { animation: none; }
+  #ava-mini .ava-svg, #ava-big .ava-svg { filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+  #ava-mini .ava-svg.tired, #ava-big .ava-svg.tired { filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)) saturate(.45); }
+
+  .guide-again { display: block; text-align: center; margin: 14px 0 4px; font-size: 13px; color: var(--gold); text-decoration: none; }
+  #onb { position: fixed; inset: 0; z-index: 95; background: rgba(5,12,22,.82); display: none; align-items: center; justify-content: center; padding: 18px; }
+  #onb.open { display: flex; animation: fadeIn .25s; }
+  .onb-box { width: 100%; max-width: 420px; background: #0f2236; border-radius: 26px; overflow: hidden; position: relative; padding: 22px 0 20px; color: #fff; font-family: var(--ui); text-align: center; animation: lvPop .45s cubic-bezier(.3,1.4,.5,1); }
+  .onb-skip { position: absolute; right: 14px; top: 12px; z-index: 2; background: none; border: 0; color: rgba(255,255,255,.6); font: 600 13px var(--ui); }
+  .onb-track { display: flex; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+  .onb-track section { flex: 0 0 100%; padding: 10px 26px 0; box-sizing: border-box; }
+  .onb-track h3 { margin: 16px 0 8px; font-size: 21px; font-weight: 800; }
+  .onb-track p { margin: 0; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,.75); }
+  .onb-art { height: 170px; display: flex; align-items: center; justify-content: center; }
+  .art-book { position: relative; }
+  .art-cover { width: 100px; height: 136px; border-radius: 6px 12px 12px 6px; background: linear-gradient(160deg, #E8792B, #c45b14); box-shadow: 8px 10px 0 rgba(0,0,0,.25), inset 6px 0 0 rgba(0,0,0,.15);
+    display: flex; flex-direction: column; justify-content: center; font: 800 14px var(--ui); color: #fff; animation: avaBob 2.6s ease-in-out infinite; }
+  .art-cover b { font-size: 26px; color: #1b3a5c; }
+  .art-pdf { position: absolute; right: -22px; bottom: -8px; background: #23a06a; color: #fff; font: 800 12px var(--ui); padding: 5px 9px; border-radius: 10px; }
+  .art-page { position: relative; width: 210px; height: 150px; background: #F3EEE3; border-radius: 12px; padding: 16px; box-sizing: border-box; text-align: left; }
+  .art-page i { display: block; height: 7px; width: 48%; border-radius: 4px; background: #d8cfbd; margin-bottom: 11px; }
+  .art-qr { position: absolute; right: 18px; top: 22px; width: 62px; height: 62px; background: #fff; padding: 5px; box-sizing: border-box; border-radius: 8px; border: 2.5px solid #23a06a; }
+  .art-qr svg { width: 100%; height: 100%; fill: #111; }
+  .art-qr::after { content: ''; position: absolute; inset: -5px; border: 2.5px solid #23a06a; border-radius: 11px; animation: qrBreath 1.8s ease-out infinite; }
+  .art-hand { position: absolute; right: 2px; top: 78px; width: 40px; height: 40px; animation: qrHand 1.4s ease-in-out infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+  .art-hand svg { width: 100%; height: 100%; fill: #1b3a5c; stroke: #fff; stroke-width: 1.4; }
+  .art-evo { display: flex; align-items: center; gap: 4px; }
+  .art-evo > span { font-size: 22px; color: var(--gold); }
+  .onb-dots { margin: 18px 0 14px; }
+  .onb-dots span { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); margin: 0 3px; transition: width .25s, background .25s; }
+  .onb-dots span.on { width: 22px; background: var(--gold); }
+  .onb-next { width: calc(100% - 52px); height: 50px; border: 0; border-radius: 16px; background: #23a06a; color: #fff; font: 800 16px var(--ui); }
+
+  #book-loading { position: fixed; inset: 0; z-index: 80; background: #0b1726; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    opacity: 0; pointer-events: none; transition: opacity .15s; font-family: var(--ui); color: #fff; }
+  #book-loading.on { opacity: 1; pointer-events: auto; }
+  .bl-cover { width: 128px; height: 172px; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.5); animation: avaBob 1.6s ease-in-out infinite; }
+  .bl-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bl-ph { width: 100%; height: 100%; background: linear-gradient(160deg, #E8792B, #c45b14); display: flex; flex-direction: column; justify-content: center; text-align: center; font-weight: 800; }
+  .bl-ph b { font-size: 30px; color: #1b3a5c; }
+  .bl-name { font-weight: 700; font-size: 15px; max-width: 80%; text-align: center; }
+  .bl-bar { width: 180px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bl-bar i { display: block; height: 100%; width: 8%; background: linear-gradient(90deg, #23a06a, #f4c542); border-radius: 3px; transition: width .25s ease; }
+
+  #ava-card { position: relative; }
+  .ava-bubble { position: absolute; left: 70px; top: -14px; max-width: 230px; background: #fff; color: #10233a; font: 700 12.5px/1.35 var(--ui); padding: 8px 12px;
+    border-radius: 14px 14px 14px 4px; box-shadow: 0 8px 20px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px) scale(.9); transform-origin: left bottom;
+    transition: opacity .2s, transform .25s cubic-bezier(.3,1.5,.5,1); pointer-events: none; z-index: 4; text-align: left; }
+  .ava-bubble.on { opacity: 1; transform: none; }
+  .ava-big-wrap { position: relative; }
+  #ava-bubble-big { left: 50%; top: -6px; transform: translate(-10%, 6px) scale(.9); }
+  #ava-bubble-big.on { transform: translate(-10%, 0); }
+  .ava-sec { text-align: left; font-weight: 800; font-size: 14px; margin: 16px 0 8px; }
+  .ava-sec span { color: var(--gold); font-weight: 700; margin-left: 4px; }
+  .ava-outfits { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .ava-outfits button { flex: none; width: 70px; padding: 6px 2px; border-radius: 14px; border: 2px solid transparent; background: rgba(255,255,255,.06); color: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 10.5px var(--ui); }
+  .ava-outfits button.on { border-color: #F4C542; } .ava-outfits button.lock { opacity: .55; }
+  .ava-outfits .ava-svg { animation: none; }
+  .ava-trophies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ava-trophies div { background: rgba(255,255,255,.05); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: .45; }
+  .ava-trophies div.got { opacity: 1; background: rgba(244,197,66,.12); }
+  .ava-trophies span { font-size: 24px; } .ava-trophies b { font-size: 11px; } .ava-trophies i { font-style: normal; font-size: 9.5px; color: rgba(255,255,255,.55); line-height: 1.2; padding: 0 4px; }
+  .tro-pop { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 101; display: flex; align-items: center; gap: 12px; background: #0f2236; color: #fff;
+    border: 1.5px solid #F4C542; border-radius: 18px; padding: 10px 18px 10px 12px; font: 600 13px var(--ui); box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: troIn .5s cubic-bezier(.3,1.5,.5,1); }
+  .tro-pop b { display: block; color: #F4C542; font-size: 12px; } .tro-pop .tp-i { font-size: 30px; animation: poke .6s .3s; }
+  .tro-pop.out { opacity: 0; transform: translate(-50%, -20px); transition: all .4s; }
+  @keyframes troIn { from { transform: translate(-50%, -60px); opacity: 0; } }
+
+  /* ---- Animation d'ouverture ---- */
+  #splash { position: fixed; inset: 0; z-index: 200; background: radial-gradient(circle at 50% 45%, #15304f 0%, #0B1A2C 70%); overflow: hidden;
+    animation: spOut .35s ease 2.6s forwards; }
+  #splash.fade { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+  @keyframes spOut { to { opacity: 0; visibility: hidden; } }
+  .sp-glow { position: absolute; left: 50%; top: 45%; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,197,66,.25), rgba(244,197,66,0) 65%); opacity: 0; animation: spGlow 1.2s ease .35s forwards; }
+  @keyframes spGlow { 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: .55; transform: scale(1); } }
+  .sp-arrow { position: absolute; left: 50%; top: 45%; width: 34px; height: 68px; margin: -34px 0 0 -17px; opacity: 0;
+    animation: spArrow .95s cubic-bezier(.2,.8,.3,1) forwards; filter: drop-shadow(0 0 12px rgba(244,197,66,.8)); }
+  @keyframes spArrow { 0% { transform: translateY(220px) scaleY(1.4); opacity: 0; } 45% { transform: translateY(-10px) scaleY(1); opacity: 1; }
+    60% { transform: translateY(0) scale(1.1); opacity: 1; } 100% { transform: translateY(-30px) scale(.3); opacity: 0; } }
+  .sp-ring { position: absolute; left: 50%; top: 45%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid #F4C542; opacity: 0;
+    animation: spRing .7s ease-out .5s forwards; }
+  @keyframes spRing { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(5); opacity: 0; } }
+  .sp-sparks i { position: absolute; left: 50%; top: 45%; width: 7px; height: 7px; border-radius: 50%; background: #F4C542; opacity: 0; animation: spSpark .8s ease-out .5s forwards; }
+  .sp-sparks i:nth-child(2n) { background: #23a06a; } .sp-sparks i:nth-child(3n) { background: #E8792B; }
+  .sp-sparks i:nth-child(1) { --x: 110px; --y: -60px; } .sp-sparks i:nth-child(2) { --x: -110px; --y: -50px; } .sp-sparks i:nth-child(3) { --x: 80px; --y: 90px; }
+  .sp-sparks i:nth-child(4) { --x: -90px; --y: 80px; } .sp-sparks i:nth-child(5) { --x: 0; --y: -130px; } .sp-sparks i:nth-child(6) { --x: 140px; --y: 20px; }
+  .sp-sparks i:nth-child(7) { --x: -140px; --y: 10px; } .sp-sparks i:nth-child(8) { --x: 20px; --y: 130px; }
+  @keyframes spSpark { 0% { transform: translate(0,0) scale(1.4); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+  .sp-card { position: absolute; left: 50%; top: 45%; width: 190px; height: 96px; margin: -48px 0 0 -95px; background: #fff; border-radius: 22px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(0,0,0,.45); opacity: 0; transform: scale(.15) rotate(-8deg);
+    animation: spCard .6s cubic-bezier(.3,1.5,.5,1) .55s forwards; will-change: transform; }
+  @keyframes spCard { to { opacity: 1; transform: none; } }
+  .sp-card img { width: 86%; height: auto; display: block; }
+  .sp-card::after { content: ''; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px; background: linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent);
+    animation: spShine .6s ease 1.1s forwards; }
+  @keyframes spShine { to { left: 230px; } }
+  .sp-tag { position: absolute; left: 0; right: 0; top: calc(45% + 66px); text-align: center; color: rgba(255,255,255,.85); font: 700 14px var(--ui, sans-serif);
+    opacity: 0; transform: translateY(10px); animation: spTag .4s ease 1s forwards; }
+  @keyframes spTag { to { opacity: 1; transform: none; } }
+  #splash.fly .sp-card { transition: transform .5s cubic-bezier(.6,0,.2,1), border-radius .5s; }
+  #splash.fly .sp-tag, #splash.fly .sp-glow { opacity: 0 !important; transition: opacity .2s; animation: none; }
+  @media (prefers-reduced-motion: reduce) { #splash { animation: spOut .2s ease .4s forwards; } }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-glow"></div>
+  <svg class="sp-arrow" viewBox="0 0 40 80"><path d="M20 2 L36 22 H26 V78 H14 V22 H4Z" fill="#F4C542"/></svg>
+  <div class="sp-ring"></div>
+  <div class="sp-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sp-card"><img id="splash-logo" alt="LEVEL UP BAC"></div>
+  <div class="sp-tag">Le Bac, c'est ton prochain level !</div>
+</div>
 
 <div id="picker-screen">
   <div id="home">
@@ -738,7 +873,7 @@
       <button class="chip-btn" id="install-btn"><span class="ico" data-i="download"></span>Installer</button>
     </header>
     <div id="picker-card">
-      <button id="ava-card"><div id="ava-mini"></div><div class="ava-info"><b id="ava-name">Ton avatar</b>
+      <button id="ava-card"><div class="ava-bubble" id="ava-bubble"></div><div id="ava-mini"></div><div class="ava-info"><b id="ava-name">Ton avatar</b>
         <span id="ava-form">Novice · Niv. 1</span><div class="ava-bar"><i id="ava-bar-fill"></i></div><span id="ava-xp">0 XP</span></div>
         <span class="ava-go">›</span></button>
       <div class="greet" id="greet">Bonjour<b>Prêt à monter de level ?</b></div>
@@ -757,6 +892,7 @@
         <span class="r-txt"><b id="remind-t">Rappels de révision</b><span id="remind-s">Une notification le soir si tu n'as pas révisé</span></span>
         <span class="r-sw" id="remind-sw"></span></button>
       <div id="picker-back-link"><a href="#" id="picker-back-link-a"><span class="ico" data-i="back"></span>Retour à la lecture</a></div>
+      <a href="#" id="guide-again" class="guide-again">Revoir le guide de démarrage</a>
       <div class="home-foot">LEVEL UP BAC · Le Bac, c'est ton prochain level !</div>
     </div>
   </div>
@@ -843,7 +979,7 @@
   <span class="lc-txt">Ouverture de la vidéo…</span></div><span class="lc-play"></span></div></div>
 <div id="ava-sheet"><div class="ava-panel">
   <button class="ava-x" id="ava-close">✕</button>
-  <div id="ava-big"></div>
+  <div class="ava-big-wrap"><div id="ava-big"></div><div class="ava-bubble" id="ava-bubble-big"></div></div>
   <input id="ava-name-in" maxlength="16" placeholder="Nom de ton avatar" />
   <div class="ava-form-big" id="ava-form-big"></div>
   <div class="ava-bar big"><i id="ava-bar-big"></i></div>
@@ -853,12 +989,35 @@
     <div><b id="ava-s-streak">0</b><span>Jours d'affilée</span></div>
     <div><b id="ava-s-today">0</b><span>XP aujourd'hui</span></div>
   </div>
-  <div class="ava-colors" id="ava-colors"></div>
+  <div class="ava-opt"><span>Haut</span><div class="ava-colors" id="ava-colors"></div></div>
+  <div class="ava-opt"><span>Peau</span><div class="ava-colors" id="ava-skins"></div></div>
+  <div class="ava-opt"><span>Cheveux</span><div class="ava-chips" id="ava-hairs"></div></div>
+  <div class="ava-opt"><span>Couleur</span><div class="ava-colors" id="ava-hcols"></div></div>
+  <div class="ava-opt"><span>Lunettes</span><div class="ava-chips" id="ava-glasses"></div></div>
   <div class="ava-path" id="ava-path"></div>
-  <p class="ava-rules">+3 XP par page lue (au moins 6 s) · +5 XP par vidéo · +20 XP la première lecture du jour.<br>Chaque jour sans réviser, ton avatar perd 12 % de son XP et peut redescendre de niveau.</p>
+  <div class="ava-sec">Tenues</div><div class="ava-outfits" id="ava-outfits"></div>
+  <div class="ava-sec">Trophées <span id="ava-tro-n"></span></div><div class="ava-trophies" id="ava-trophies"></div>
+  <p class="ava-rules">+2 XP par minute de lecture réelle · +5 XP par vidéo de QR code · +10 XP le premier jour de lecture.<br>Un jour sans réviser : ton avatar s'endort et perd 5 % de son XP. Après 3 jours, il peut redescendre de niveau.</p>
 </div></div>
+<div id="onb"><div class="onb-box">
+  <button class="onb-skip" id="onb-skip">Passer</button>
+  <div class="onb-track" id="onb-track">
+    <section><div class="onb-art" id="onb-art1"></div><h3>Ouvre ton livre</h3><p>Touche « Ouvrir un livre » et choisis ton ebook LEVEL UP BAC (le PDF reçu après ton achat). La première fois, entre ton numéro de commande : le lecteur s'en souvient.</p></section>
+    <section><div class="onb-art" id="onb-art2"></div><h3>Touche les QR codes</h3><p>Dans ton livre, chaque QR code est entouré de vert. Touche-le : la vidéo d'explication s'ouvre. Pas besoin d'un deuxième téléphone !</p></section>
+    <section><div class="onb-art" id="onb-art3"></div><h3>Fais grandir ton avatar</h3><p>Crée ton personnage. Chaque page lue lui donne de l'XP et il évolue jusqu'à « Légende du BAC ». Mais s'il ne révise pas, il s'endort et perd des points !</p></section>
+  </div>
+  <div class="onb-dots" id="onb-dots"><span class="on"></span><span></span><span></span></div>
+  <button class="onb-next" id="onb-next">Suivant</button>
+</div></div>
+<div id="book-loading"><div class="bl-cover"></div><div class="bl-name"></div><div class="bl-bar"><i></i></div></div>
 <div id="lub-toast"></div>
 
+<script>
+/* Animation d'ouverture : on y met le logo dès que la page est lue. */
+(function () { const s = document.getElementById('splash-logo'), l = document.querySelector('.home-logo img'); if (s && l) s.src = l.src; })();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 /* ================================================================
    1) ZONES QR CODES (HOTSPOTS)
@@ -887,6 +1046,28 @@ const CALIBRATION_MODE = false;
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+/* Le moteur PDF est démarré dès l'ouverture de l'appli (en arrière-plan) :
+   quand l'élève choisit un livre, il est déjà prêt. */
+let pdfWorker = null;
+function getPdfWorker() {
+  if (!pdfWorker) { try { pdfWorker = new pdfjsLib.PDFWorker({ name: 'lub-pdf' }); } catch (e) { pdfWorker = null; } }
+  return pdfWorker;
+}
+setTimeout(getPdfWorker, 200);
+
+/* Écran de chargement immédiat (couverture + barre de progression). */
+function showBookLoading(name, thumb) {
+  const el = document.getElementById('book-loading');
+  el.querySelector('.bl-cover').innerHTML = thumb ? `<img src="${thumb}" alt="">` : '<div class="bl-ph">LEVEL UP<br><b>BAC</b></div>';
+  el.querySelector('.bl-name').textContent = name || 'Ouverture du livre…';
+  el.querySelector('.bl-bar i').style.width = '8%';
+  el.classList.add('on');
+}
+function setBookLoading(p) {
+  const i = document.querySelector('#book-loading .bl-bar i');
+  if (i) i.style.width = Math.max(8, Math.min(100, Math.round(p * 100))) + '%';
+}
+function hideBookLoading() { document.getElementById('book-loading').classList.remove('on'); }
 
 const viewer = document.getElementById('viewer');
 const tabbar = document.getElementById('tabbar');
@@ -980,7 +1161,9 @@ fileInput.addEventListener('change', async (e) => {
 });
 
 async function openNewFile(file) {
+  showBookLoading(file.name.replace(/\.pdf$/i, ''));
   const buffer = await file.arrayBuffer();
+  setBookLoading(0.3);
   const key = file.name + '|' + file.size;
   await openBookBytes(buffer, file.name.replace(/\.pdf$/i, ''), key, file);
 }
@@ -1845,13 +2028,18 @@ async function patchBook(key, fields) {
    commande et de la dernière page. */
 async function openBookBytes(buffer, name, key, blob) {
   const already = docs.find((d) => d.key === key);
-  if (already) { hidePicker(); switchToDoc(already.id); return; }
+  if (already) { hideBookLoading(); hidePicker(); switchToDoc(already.id); return; }
 
   const rec = await LIB.get(key);
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+  const opts = { data: new Uint8Array(buffer) };
+  const w = getPdfWorker(); if (w) opts.worker = w;
+  if (rec && rec.password) opts.password = rec.password; // mot de passe déjà connu : pas d'aller-retour
+  const loadingTask = pdfjsLib.getDocument(opts);
+  loadingTask.onProgress = (p) => { if (p && p.total) setBookLoading(0.3 + 0.5 * (p.loaded / p.total)); };
   let cancelled = false;
   let usedPassword = null;
-  let triedSaved = false;
+  let triedSaved = !!opts.password;
+  if (opts.password) usedPassword = opts.password;
   loadingTask.onPassword = (updatePassword, reason) => {
     if (rec && rec.password && !triedSaved) {
       triedSaved = true;
@@ -1873,9 +2061,11 @@ async function openBookBytes(buffer, name, key, blob) {
   try {
     pdfDoc = await loadingTask.promise;
   } catch (err) {
+    hideBookLoading();
     if (!cancelled) alert("Impossible d'ouvrir ce fichier. Vérifie que c'est bien le PDF de ton ebook.");
     return;
   }
+  setBookLoading(0.85);
 
   const lastPage = (rec && rec.lastPage) || 1;
   const record = Object.assign({}, rec || {}, {
@@ -1888,16 +2078,23 @@ async function openBookBytes(buffer, name, key, blob) {
     lastOpened: Date.now(),
   });
   delete record.blob;
-  try {
-    const hasFile = rec && rec.stored;
-    if (!hasFile && blob) { await LIB.putFile(key, blob); record.stored = true; }
-    await LIB.put(record);
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  } catch (e) {
-    try { await LIB.put(record); } catch (e2) {}
-    toast("Le téléphone manque de place : ce livre ne sera pas gardé dans « Mes livres ».", 4000);
-  }
+  // L'enregistrement du fichier dans le téléphone se fait APRÈS l'affichage
+  // (écrire 20 Mo prend du temps : on n'attend pas pour montrer le livre).
+  const storeLater = async () => {
+    try {
+      const hasFile = rec && rec.stored;
+      if (!hasFile && blob) { await LIB.putFile(key, blob); record.stored = true; }
+      await LIB.put(record);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    } catch (e) {
+      try { await LIB.put(record); } catch (e2) {}
+      toast("Le téléphone manque de place : ce livre ne sera pas gardé dans « Mes livres ».", 4000);
+    }
+  };
+  LIB.put(record).catch(() => {});
+  setTimeout(storeLater, 1500);
   markReadToday();
+  if (typeof avaTrophy === 'function') avaTrophy('first_book');
 
   const id = nextDocId++;
   const container = document.createElement('div');
@@ -1918,8 +2115,10 @@ async function openBookBytes(buffer, name, key, blob) {
   document.getElementById('scanner-btn').style.display = 'flex';
   hidePicker();
   switchToDoc(id);
+  setBookLoading(1);
+  setTimeout(hideBookLoading, 120);
 
-  if (!record.thumb) makeCover(doc, key);
+  if (!record.thumb) setTimeout(() => makeCover(doc, key), 2500);
   if (lastPage > 1 && lastPage <= doc.numPages) {
     requestAnimationFrame(() => {
       const w = container.querySelector(`.page-wrap[data-page-num="${lastPage}"]`);
@@ -1959,6 +2158,7 @@ function markReadToday() {
     if (!days.includes(today)) { days.push(today); localStorage.setItem(DAYS_KEY, JSON.stringify(days.slice(-120))); }
   } catch (e) {}
   syncReminderState();
+  if (typeof avaTrophy === 'function') { const s = streakCount(); if (s >= 7) avaTrophy('streak7'); if (s >= 30) avaTrophy('streak30'); }
 }
 function streakCount() {
   const set = new Set(readDays()); let n = 0; const d = new Date();
@@ -1976,8 +2176,9 @@ async function openStoredBook(b) {
   let blob = await LIB.getFile(b.key);
   if (!blob && b.blob) blob = b.blob;
   if (!blob) { toast('Fichier introuvable : rouvre ton PDF avec « Ouvrir un livre ».', 3500); return; }
-  toast('Ouverture…', 1200);
+  showBookLoading(b.name, b.thumb);
   const buf = await blob.arrayBuffer();
+  setBookLoading(0.3);
   await openBookBytes(buf, b.name, b.key, blob);
 }
 
@@ -2206,9 +2407,18 @@ function addAutoHotspot(wrap, c, doc, num) {
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     addHistory({ t: c.url, s: 'livre', b: doc.name, p: num });
+    try { localStorage.setItem('lub-qr-hints', '3'); } catch (e2) {}
+    document.querySelectorAll('.qr-tag, .qr-hand').forEach((n) => n.remove());
     if (/^https?:\/\//i.test(c.url)) launchVideo(el, c.url);
     else showQrSheet(c.url, 'livre');
   });
+  // Les 3 premiers QR codes vus : une main animée et « Touche-moi ».
+  let shown = 0; try { shown = parseInt(localStorage.getItem('lub-qr-hints') || '0', 10); } catch (e) {}
+  if (shown < 3) {
+    try { localStorage.setItem('lub-qr-hints', String(shown + 1)); } catch (e) {}
+    if (c.x + c.w > 0.75) el.classList.add('side-r'); else if (c.x < 0.25) el.classList.add('side-l');
+    el.insertAdjacentHTML('beforeend', '<span class="qr-tag">Touche-moi ▶</span><span class="qr-hand"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l.5-.1a1.5 1.5 0 0 1 2.5 1.1v.2a1.5 1.5 0 0 1 2.5 1.1v.3a1.5 1.5 0 0 1 2.5 1.1V17a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.6 16.6a1.6 1.6 0 0 1 2.3-2.2L9 16z"/></svg></span>');
+  }
   wrap.appendChild(el);
 }
 
@@ -2219,7 +2429,11 @@ let launching = false;
 function launchVideo(el, url) {
   if (launching) return;
   launching = true;
-  if (typeof gainXP === 'function') gainXP(5, 'vid:' + url);
+  if (typeof gainXP === 'function') {
+    gainXP(5, 'vid:' + url);
+    ava.vids = (ava.vids || 0) + 1; avaSave(ava);
+    avaTrophy('first_video'); if (ava.vids >= 10) avaTrophy('vid10');
+  }
   if (navigator.vibrate) navigator.vibrate(12);
   el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped');
   const id = youtubeId(url);
@@ -2362,14 +2576,16 @@ syncReminderState();
    et change d'apparence à chaque niveau. */
 const AVA_KEY = 'lub-avatar';
 const AVA_LEVELS = [
-  { xp: 0, name: 'Novice' }, { xp: 80, name: 'Apprenti' }, { xp: 250, name: 'Étudiant' },
-  { xp: 600, name: 'Guerrier' }, { xp: 1200, name: 'Champion' }, { xp: 2200, name: 'Maître' },
-  { xp: 4000, name: 'Légende du BAC' },
+  // Réglé pour qu'un élève régulier (≈ 30 min/jour) devienne « Légende » juste avant le Bac (≈ 5-6 mois).
+  { xp: 0, name: 'Novice' }, { xp: 500, name: 'Apprenti' }, { xp: 1500, name: 'Étudiant' },
+  { xp: 3200, name: 'Guerrier' }, { xp: 5800, name: 'Champion' }, { xp: 9200, name: 'Maître' },
+  { xp: 13500, name: 'Légende du BAC' },
 ];
 const AVA_COLORS = ['#23a06a', '#2f7de1', '#e8792b', '#8b5cf6', '#e0457b', '#14b8c4'];
 function avaLoad() {
   let s; try { s = JSON.parse(localStorage.getItem(AVA_KEY) || 'null'); } catch (e) {}
-  return s || { xp: 0, name: '', color: AVA_COLORS[0], last: null, today: null, todayXp: 0, seen: [], energy: 100, lost: 0 };
+  if (s && !s.look) s.look = { skin: '#C68A5A', hair: 'court', hairColor: '#1E1712', glasses: false };
+  return s || { look: { skin: '#C68A5A', hair: 'court', hairColor: '#1E1712', glasses: false }, xp: 0, name: '', color: AVA_COLORS[0], last: null, today: null, todayXp: 0, seen: [], energy: 100, lost: 0 };
 }
 function avaSave(s) { try { localStorage.setItem(AVA_KEY, JSON.stringify(s)); } catch (e) {} }
 function avaLevel(xp) { let i = 0; AVA_LEVELS.forEach((l, k) => { if (xp >= l.xp) i = k; }); return i; }
@@ -2383,7 +2599,9 @@ let ava = avaLoad();
     const missed = Math.floor((new Date(today) - new Date(ava.last)) / 86400000) - 1;
     if (missed > 0 && ava.xp > 0) {
       const before = ava.xp;
-      ava.xp = Math.floor(ava.xp * Math.pow(0.88, missed));
+      ava.xp = Math.floor(ava.xp * Math.pow(0.95, missed));
+      // Pas de baisse de niveau avant 3 jours sans réviser.
+      if (missed < 3) ava.xp = Math.max(ava.xp, AVA_LEVELS[avaLevel(before)].xp);
       ava.energy = Math.max(10, 100 - missed * 25);
       ava.lost = before - ava.xp;
       ava.lastDecay = ava.decayShown === today ? ava.lastDecay : { lost: ava.lost, missed, down: avaLevel(ava.xp) < avaLevel(before) };
@@ -2392,48 +2610,123 @@ let ava = avaLoad();
   avaSave(ava);
 })();
 
-function gainXP(n, key) {
+function gainXP(n, key, quiet) {
   const today = dayStr(new Date());
   if (ava.today !== today) { ava.today = today; ava.todayXp = 0; ava.seen = []; }
   if (key) { if (ava.seen.includes(key)) return; ava.seen.push(key); if (ava.seen.length > 400) ava.seen.shift(); }
   if (ava.todayXp >= 300) return; // plafond quotidien
   const lv0 = avaLevel(ava.xp);
-  if (ava.last !== today) { n += 20; ava.energy = 100; }
+  if (ava.last !== today) { n += 10; ava.energy = 100; }
   ava.last = today;
   ava.xp += n; ava.todayXp += n;
   avaSave(ava);
   renderAvatar();
-  avaFloat('+' + n + ' XP');
+  if (!quiet) avaFloat('+' + n + ' XP');
   const lv1 = avaLevel(ava.xp);
-  if (lv1 > lv0) avaLevelUp(lv1);
+  if (lv1 > lv0) { avaLevelUp(lv1); if (lv1 >= 3) avaTrophy('lvl4'); if (lv1 >= 6) avaTrophy('lvl7'); }
 }
 let avaDwell = null;
 function avaPageSeen(doc, num) {
-  clearTimeout(avaDwell);
-  avaDwell = setTimeout(() => { if (doc.currentPage === num) gainXP(3, (doc.key || doc.name) + '|' + num); }, 6000);
+  if (num === doc.numPages && doc.numPages > 5) avaTrophy('book_end');
 }
+/* XP au temps de lecture RÉEL : livre affiché, écran allumé, et l'élève
+   a touché ou fait défiler l'écran dans les 90 dernières secondes. */
+let lastActivity = Date.now(), readSec = 0;
+['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach((ev) =>
+  (ev === 'scroll' ? viewer : window).addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  const reading = document.visibilityState === 'visible' && document.getElementById('topbar').style.display !== 'none'
+    && document.getElementById('picker-screen').style.display === 'none' && viewer.style.display !== 'none'
+    && Date.now() - lastActivity < 90000;
+  if (!reading) return;
+  readSec += 15;
+  if (readSec >= 60) {
+    readSec -= 60;
+    ava.readMin = (ava.readMin || 0) + 1; avaSave(ava);
+    gainXP(2, null, true);
+    if (ava.readMin >= 60) avaTrophy('read60');
+    if (ava.readMin >= 600) avaTrophy('read600');
+    if (new Date().getHours() >= 20) avaTrophy('night');
+  }
+}, 15000);
 
-/* Dessin de l'avatar : chaque niveau ajoute un élément. */
-function avatarSVG(lv, color, mood, size) {
+/* Dessin de l'avatar : un portrait style « pâte à modeler » (doux, arrondi).
+   L'élève choisit peau, cheveux, couleur du haut et lunettes ;
+   chaque niveau ajoute un élément (cadre, médaille, casque, toge, aura…). */
+const AVA_SKINS = ['#F2C9A0', '#E0A877', '#C68A5A', '#9C6338', '#6E4223'];
+const AVA_HAIRS = ['court', 'long', 'afro', 'chignon', 'tresses', 'ras'];
+const AVA_HAIR_COLORS = ['#1E1712', '#4A2C1A', '#8A4B22', '#C2622D'];
+const AVA_FRAMES = ['#E9DDD2', '#E9DDD2', '#CD8B4E', '#B8C2CC', '#F4C542', '#F4C542', '#7FD8F2'];
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+let avaUid = 0;
+function avatarSVG(lv, color, mood, size, lookIn, locked) {
+  const look = Object.assign({ skin: AVA_SKINS[2], hair: 'court', hairColor: AVA_HAIR_COLORS[0], glasses: false }, lookIn || (typeof ava !== 'undefined' && ava.look) || {});
   const sad = mood === 'tired';
-  const body = sad ? '#7b8a99' : color;
+  const u = 'a' + (++avaUid);
+  const sk = look.skin, hc = look.hairColor, top = color;
   const g = [];
-  g.push(`<defs><radialGradient id="aura${size}" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="bd${size}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body}"/><stop offset="1" stop-color="${body}" stop-opacity=".75"/></linearGradient></defs>`);
-  if (lv >= 4 && !sad) g.push(`<circle cx="60" cy="66" r="56" fill="url(#aura${size})" class="ava-aura"/>`);
-  if (lv >= 6 && !sad) g.push(`<g class="ava-wings" fill="#f4c542" opacity=".9"><path d="M30 70 C6 58 4 34 14 26 C18 44 26 52 36 58Z"/><path d="M90 70 C114 58 116 34 106 26 C102 44 94 52 84 58Z"/></g>`);
-  if (lv >= 2) g.push(`<path d="M38 78 Q60 72 82 78 L90 108 Q60 116 30 108Z" fill="${lv >= 5 ? '#c0392b' : '#1b3a5c'}" opacity=".95"/>`); // cape
-  g.push(`<rect x="36" y="70" width="48" height="38" rx="14" fill="url(#bd${size})"/>`); // corps
-  if (lv >= 3) g.push(`<path d="M60 78 l9 4 v8 c0 7 -5 11 -9 13 c-4 -2 -9 -6 -9 -13 v-8z" fill="#f4c542" stroke="#fff" stroke-width="1.5"/><text x="60" y="94" text-anchor="middle" font-size="9" font-weight="800" fill="#1b3a5c" font-family="sans-serif">B</text>`);
-  g.push(`<circle cx="60" cy="46" r="27" fill="url(#bd${size})"/>`); // tête
-  g.push(`<circle cx="60" cy="46" r="27" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`);
-  if (lv >= 1) g.push(`<rect x="33" y="30" width="54" height="7" rx="3.5" fill="#f4c542"/>`); // bandeau
-  if (sad) g.push(`<path d="M46 47 q5 3 10 0 M64 47 q5 3 10 0" stroke="#1b2733" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 60 q8 -5 16 0" stroke="#1b2733" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="86" y="24" font-size="11" fill="#9fb3c8" font-family="sans-serif" font-weight="700">z z</text>`);
-  else g.push(`<g class="ava-eyes"><circle cx="50" cy="47" r="5" fill="#fff"/><circle cx="70" cy="47" r="5" fill="#fff"/><circle cx="51" cy="48" r="2.6" fill="#0d1b2a"/><circle cx="71" cy="48" r="2.6" fill="#0d1b2a"/></g><path d="M51 58 q9 7 18 0" stroke="#0d1b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`);
-  if (lv >= 5) g.push(`<path d="M44 22 l6 -12 l10 9 l10 -9 l6 12z" fill="#f4c542" stroke="#fff" stroke-width="1.2"/><circle cx="60" cy="13" r="2.5" fill="#e0457b"/>`); // couronne
-  if (lv >= 6 && !sad) g.push(`<g class="ava-sparks" fill="#fff"><circle cx="18" cy="20" r="2"/><circle cx="104" cy="14" r="1.6"/><circle cx="110" cy="62" r="2"/><circle cx="10" cy="80" r="1.6"/></g>`);
-  g.push(`<ellipse cx="60" cy="116" rx="26" ry="3.5" fill="rgba(0,0,0,.25)"/>`);
-  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="ava-svg ${sad ? 'tired' : ''}">${g.join('')}</svg>`;
+  g.push(`<defs>
+    <radialGradient id="${u}s" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="${shade(sk, 1.12)}"/><stop offset=".7" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk, .82)}"/></radialGradient>
+    <radialGradient id="${u}h" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="${shade(hc, 1.6)}"/><stop offset=".6" stop-color="${hc}"/><stop offset="1" stop-color="${shade(hc, .7)}"/></radialGradient>
+    <radialGradient id="${u}t" cx="45%" cy="20%" r="90%"><stop offset="0" stop-color="${shade(top, 1.18)}"/><stop offset="1" stop-color="${shade(top, .78)}"/></radialGradient>
+    <radialGradient id="${u}a" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="${AVA_FRAMES[lv]}" stop-opacity=".0"/><stop offset=".85" stop-color="${AVA_FRAMES[lv]}" stop-opacity=".55"/><stop offset="1" stop-color="${AVA_FRAMES[lv]}" stop-opacity="0"/></radialGradient>
+    <clipPath id="${u}c"><circle cx="60" cy="60" r="50"/></clipPath></defs>`);
+  if (lv >= 4 && !sad) g.push(`<circle cx="60" cy="60" r="60" fill="url(#${u}a)" class="ava-aura"/>`);
+  g.push(`<circle cx="60" cy="60" r="52" fill="${AVA_FRAMES[lv]}"/>`);
+  g.push(`<circle cx="60" cy="60" r="50" fill="#F7E9DE"/>`);
+  g.push(`<g clip-path="url(#${u}c)">`);
+  // cheveux arrière
+  if (look.hair === 'long') g.push(`<path d="M30 52 Q28 24 60 20 Q92 24 90 52 L94 96 Q60 104 26 96Z" fill="url(#${u}h)"/>`);
+  if (look.hair === 'tresses') g.push(`<g fill="url(#${u}h)"><rect x="30" y="40" width="10" height="56" rx="5"/><rect x="80" y="40" width="10" height="56" rx="5"/><rect x="36" y="46" width="8" height="54" rx="4"/><rect x="76" y="46" width="8" height="54" rx="4"/></g>`);
+  if (look.hair === 'afro') g.push(`<g fill="url(#${u}h)">${[[60,26,20],[42,32,15],[78,32,15],[34,46,12],[86,46,12],[50,22,13],[70,22,13]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
+  // haut + cou
+  const outfit = look.outfit || 'tshirt';
+  const toga = outfit === 'toge';
+  g.push(`<path d="M18 120 Q20 88 44 82 L76 82 Q100 88 102 120Z" fill="${toga ? '#1b2a3a' : `url(#${u}t)`}"/>`);
+  if (toga) g.push(`<path d="M44 82 L60 104 L76 82" fill="url(#${u}t)"/><path d="M52 82 L60 96 L68 82" fill="#fff"/>`);
+  else if (outfit === 'polo') g.push(`<path d="M48 82 L55 93 L60 85 L65 93 L72 82Z" fill="${shade(top, 1.2)}"/><circle cx="60" cy="97" r="1.6" fill="${shade(top, .6)}"/><circle cx="60" cy="104" r="1.6" fill="${shade(top, .6)}"/>`);
+  else if (outfit === 'hoodie') g.push(`<path d="M40 86 Q60 72 80 86 Q70 96 60 96 Q50 96 40 86Z" fill="${shade(top, .82)}"/><path d="M55 92 L54 108 M65 92 L66 108" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="109" r="1.6" fill="#fff"/><circle cx="66" cy="109" r="1.6" fill="#fff"/>`);
+  else if (outfit === 'carreaux') g.push(`<clipPath id="${u}sh"><path d="M18 120 Q20 88 44 82 L76 82 Q100 88 102 120Z"/></clipPath><g clip-path="url(#${u}sh)" stroke="${shade(top, .62)}" stroke-width="1.6" opacity=".7">${[24,32,40,48,56,64,72,80,88,96].map((x) => `<path d="M${x} 80 V120"/>`).join('')}${[88,96,104,112].map((y) => `<path d="M16 ${y} H104"/>`).join('')}</g><path d="M48 82 L55 92 L60 85 L65 92 L72 82Z" fill="${shade(top, 1.15)}"/><path d="M60 86 V120" stroke="${shade(top, .6)}" stroke-width="1.4"/>`);
+  else if (outfit === 'jean') g.push(`<path d="M18 120 Q20 88 44 82 L76 82 Q100 88 102 120Z" fill="#3E6FA8"/><path d="M50 82 L53 120 L67 120 L70 82 Q60 90 50 82Z" fill="url(#${u}t)"/><path d="M50 82 L46 96 L53 104 M70 82 L74 96 L67 104" fill="none" stroke="#2C5486" stroke-width="2.2"/><rect x="30" y="100" width="11" height="8" rx="2" fill="none" stroke="#2C5486" stroke-width="1.6"/><rect x="79" y="100" width="11" height="8" rx="2" fill="none" stroke="#2C5486" stroke-width="1.6"/>`);
+  else if (outfit === 'maillot') g.push(`<path d="M18 120 Q20 88 44 82 L76 82 Q100 88 102 120Z" fill="#F77F00"/><clipPath id="${u}mk"><path d="M18 120 Q20 88 44 82 L76 82 Q100 88 102 120Z"/></clipPath><g clip-path="url(#${u}mk)"><rect x="10" y="98" width="100" height="6" fill="#fff"/><rect x="10" y="104" width="100" height="6" fill="#009E60"/></g><path d="M48 82 Q60 92 72 82" fill="none" stroke="#009E60" stroke-width="3.4"/><text x="60" y="118" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">BAC</text>`);
+  else g.push(`<path d="M48 82 Q60 92 72 82" fill="none" stroke="${shade(top, .7)}" stroke-width="3"/>`);
+  g.push(`<rect x="52" y="68" width="16" height="17" rx="7" fill="${shade(sk, .88)}"/>`);
+  // oreilles + tête
+  g.push(`<ellipse cx="38" cy="56" rx="5" ry="7" fill="${shade(sk, .92)}"/><ellipse cx="82" cy="56" rx="5" ry="7" fill="${shade(sk, .92)}"/>`);
+  g.push(`<ellipse cx="60" cy="52" rx="22" ry="24" fill="url(#${u}s)"/>`);
+  // cheveux devant
+  if (look.hair === 'court') g.push(`<path d="M37 50 Q36 26 60 26 Q86 26 83 50 Q80 38 66 36 Q52 40 40 40Z" fill="url(#${u}h)"/>`);
+  if (look.hair === 'long') g.push(`<path d="M37 54 Q36 26 60 26 Q84 26 83 54 Q78 36 60 36 Q44 36 37 54Z" fill="url(#${u}h)"/>`);
+  if (look.hair === 'afro') g.push(`<path d="M38 48 Q40 32 60 31 Q80 32 82 48 Q72 38 60 39 Q48 38 38 48Z" fill="url(#${u}h)"/>`);
+  if (look.hair === 'chignon') g.push(`<circle cx="60" cy="22" r="9" fill="url(#${u}h)"/><path d="M37 52 Q36 28 60 28 Q84 28 83 52 Q78 38 60 37 Q44 38 37 52Z" fill="url(#${u}h)"/>`);
+  if (look.hair === 'tresses') g.push(`<path d="M37 50 Q36 27 60 27 Q84 27 83 50 Q74 36 60 36 Q46 36 37 50Z" fill="url(#${u}h)"/><path d="M48 30 L48 38 M56 28 L56 37 M64 28 L64 37 M72 30 L72 38" stroke="${shade(hc, .6)}" stroke-width="1.4"/>`);
+  if (look.hair === 'ras') g.push(`<path d="M38 46 Q38 28 60 28 Q82 28 82 46 Q74 36 60 35 Q46 36 38 46Z" fill="${hc}" opacity=".55"/>`);
+  // visage
+  if (sad) {
+    g.push(`<path d="M47 54 q5 3 9 0 M64 54 q5 3 9 0" stroke="#2a1a12" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
+    g.push(`<path d="M54 67 q6 -3 12 0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+  } else {
+    g.push(`<g class="ava-eyes"><ellipse cx="51" cy="54" rx="3.3" ry="4" fill="#2a1a12"/><ellipse cx="69" cy="54" rx="3.3" ry="4" fill="#2a1a12"/><circle cx="52.2" cy="52.6" r="1.1" fill="#fff"/><circle cx="70.2" cy="52.6" r="1.1" fill="#fff"/></g>`);
+    g.push(`<path d="M53 65 q7 5 14 0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+  }
+  g.push(`<path d="M46 47 q5 -3 10 -1 M64 46 q5 -2 10 1" stroke="${shade(hc, .9)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+  g.push(`<ellipse cx="60" cy="60" rx="2.6" ry="2" fill="${shade(sk, .8)}"/>`);
+  g.push(`<ellipse cx="45" cy="62" rx="4" ry="2.4" fill="#E8836B" opacity=".28"/><ellipse cx="75" cy="62" rx="4" ry="2.4" fill="#E8836B" opacity=".28"/>`);
+  if (look.glasses) g.push(`<g fill="none" stroke="#3a2418" stroke-width="2"><circle cx="51" cy="54" r="7"/><circle cx="69" cy="54" r="7"/><path d="M58 54 h4"/></g>`);
+  // accessoires de niveau
+  if (lv >= 1 && lv !== 4) g.push(`<g transform="rotate(-35 86 46)"><rect x="80" y="43" width="16" height="4.4" rx="1" fill="#F4C542"/><path d="M96 43 l5 2.2 l-5 2.2z" fill="#E8C9A0"/><rect x="78" y="43" width="3" height="4.4" fill="#E0457B"/></g>`); // crayon sur l'oreille
+  if (lv >= 2 && !toga) g.push(`<path d="M40 84 L46 120 M80 84 L74 120" stroke="#1b3a5c" stroke-width="5" stroke-linecap="round"/>`); // sac à dos
+  if (lv >= 3) g.push(`<path d="M54 86 L60 96 L66 86" fill="none" stroke="#E8792B" stroke-width="2.4"/><circle cx="60" cy="101" r="6" fill="#F4C542" stroke="#fff" stroke-width="1.5"/><text x="60" y="104" text-anchor="middle" font-size="7" font-weight="800" fill="#7a5a00" font-family="sans-serif">${lv + 1}</text>`);
+  if (lv === 4) g.push(`<path d="M36 50 Q36 22 60 22 Q84 22 84 50" fill="none" stroke="#1b2a3a" stroke-width="4"/><rect x="31" y="46" width="9" height="15" rx="4" fill="#E8792B"/><rect x="80" y="46" width="9" height="15" rx="4" fill="#E8792B"/>`); // casque audio
+  g.push(`</g>`);
+  if (lv >= 5) g.push(`<g class="ava-cap"><path d="M34 28 L60 16 L86 28 L60 40Z" fill="#1b2a3a"/><path d="M46 32 v8 q14 6 28 0 v-8" fill="#22344a"/><path d="M86 28 v12" stroke="#F4C542" stroke-width="2"/><circle cx="86" cy="42" r="2.4" fill="#F4C542"/></g>`); // toque de diplômé
+  if (lv >= 6 && !sad) g.push(`<g class="ava-sparks" fill="#fff"><path d="M14 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z"/><path d="M104 22 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6z"/><path d="M108 88 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6z"/></g>`);
+  if (sad) g.push(`<text x="92" y="22" font-size="12" fill="#9fb3c8" font-family="sans-serif" font-weight="700">z z</text>`);
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="ava-svg ${sad ? 'tired' : ''}" style="${locked ? 'filter:grayscale(1) brightness(.6)' : ''}">${g.join('')}</svg>`;
 }
 function avaMood() {
   const today = dayStr(new Date());
@@ -2464,8 +2757,14 @@ function renderAvatar() {
     document.getElementById('ava-s-today').textContent = ava.todayXp || 0;
     document.getElementById('ava-colors').innerHTML = AVA_COLORS.map((c) =>
       `<button data-c="${c}" style="background:${c}" class="${c === ava.color ? 'on' : ''}"></button>`).join('');
+    const L2 = ava.look || {};
+    document.getElementById('ava-skins').innerHTML = AVA_SKINS.map((c) => `<button data-skin="${c}" style="background:${c}" class="${c === L2.skin ? 'on' : ''}"></button>`).join('');
+    document.getElementById('ava-hcols').innerHTML = AVA_HAIR_COLORS.map((c) => `<button data-hc="${c}" style="background:${c}" class="${c === L2.hairColor ? 'on' : ''}"></button>`).join('');
+    document.getElementById('ava-hairs').innerHTML = AVA_HAIRS.map((h) => `<button data-hair="${h}" class="${h === L2.hair ? 'on' : ''}">${avatarSVG(0, ava.color, 'ok', 34, Object.assign({}, L2, { hair: h }))}</button>`).join('');
+    document.getElementById('ava-glasses').innerHTML = `<button data-gl="0" class="${!L2.glasses ? 'on' : ''}">Non</button><button data-gl="1" class="${L2.glasses ? 'on' : ''}">Oui</button>`;
+    renderAvaExtras();
     document.getElementById('ava-path').innerHTML = AVA_LEVELS.map((l, k) =>
-      `<div class="${k <= lv ? 'got' : ''} ${k === lv ? 'cur' : ''}">${avatarSVG(k, k <= lv ? ava.color : '#3a4a5c', 'ok', 40)}<span>${l.name}</span></div>`).join('');
+      `<div class="${k <= lv ? 'got' : ''} ${k === lv ? 'cur' : ''}">${avatarSVG(k, ava.color, 'ok', 44, null, k > lv)}<span>${l.name}</span></div>`).join('');
   }
 }
 function avaFloat(txt) {
@@ -2497,12 +2796,21 @@ document.getElementById('ava-card').addEventListener('click', () => {
 document.getElementById('ava-close').addEventListener('click', () => document.getElementById('ava-sheet').classList.remove('open'));
 document.getElementById('ava-sheet').addEventListener('click', (e) => { if (e.target.id === 'ava-sheet') e.currentTarget.classList.remove('open'); });
 document.getElementById('ava-name-in').addEventListener('input', (e) => { ava.name = e.target.value.trim(); avaSave(ava); renderAvatar(); });
-document.getElementById('ava-colors').addEventListener('click', (e) => {
-  const c = e.target.dataset && e.target.dataset.c; if (!c) return;
-  ava.color = c; avaSave(ava); renderAvatar();
+document.querySelector('#ava-sheet .ava-panel').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset; ava.look = ava.look || {};
+  if (d.c) ava.color = d.c;
+  else if (d.skin) ava.look.skin = d.skin;
+  else if (d.hc) ava.look.hairColor = d.hc;
+  else if (d.hair) ava.look.hair = d.hair;
+  else if (d.gl) ava.look.glasses = d.gl === '1';
+  else if (d.outfit) { if (+d.lv > avaLevel(ava.xp)) { toast(`Tenue débloquée au niveau ${+d.lv + 1} (« ${AVA_LEVELS[+d.lv].name} »)`); return; } ava.look.outfit = d.outfit; }
+  else return;
+  avaSave(ava); renderAvatar();
 });
 document.getElementById('ava-big').addEventListener('click', () => {
   const s = document.querySelector('#ava-big .ava-svg'); if (!s) return;
+  avaSay('ava-bubble-big');
   s.classList.remove('poke'); void s.getBoundingClientRect(); s.classList.add('poke');
   if (navigator.vibrate) navigator.vibrate(8);
 });
@@ -2512,6 +2820,129 @@ if (ava.lastDecay && ava.decayShown !== dayStr(new Date())) {
   ava.decayShown = dayStr(new Date()); avaSave(ava);
   setTimeout(() => toast(`😴 ${d.missed} jour${d.missed > 1 ? 's' : ''} sans réviser : ton avatar a perdu ${d.lost} XP${d.down ? ' et a baissé de niveau' : ''}. Lis une page pour le réveiller !`, 5000), 1500);
 }
+
+
+
+/* ---- L'avatar parle ---- */
+function avaMessage() {
+  const lv = avaLevel(ava.xp), N = AVA_LEVELS[lv + 1], s = streakCount(), h = new Date().getHours();
+  if (avaMood() === 'tired') return "Zzz… J'ai perdu des forces. Lis une page pour me réveiller !";
+  const pool = [];
+  if (!ava.todayXp) pool.push(h < 12 ? 'Bonjour ! On révise un peu ce matin ?' : (h < 18 ? "On s'y met cet après-midi ? 10 minutes suffisent !" : 'Une petite révision avant de dormir ?'));
+  if (N && N.xp - ava.xp <= (N.xp - AVA_LEVELS[lv].xp) * 0.15) pool.push(`Encore ${N.xp - ava.xp} XP et je deviens « ${N.name} » !`);
+  if (s >= 3) pool.push(`🔥 ${s} jours d'affilée ! On ne lâche rien !`);
+  pool.push('Une vidéo de QR code = +5 XP 😉', "Le Bac, c'est notre prochain level !", 'Je crois en toi !', 'Chaque minute de lecture me rend plus fort 💪');
+  if (lv < 5) pool.push(`Au niveau ${lv + 2}, je débloque une nouvelle tenue 👕`);
+  return pool[Math.floor(Math.random() * Math.min(pool.length, ava.todayXp ? pool.length : 2))];
+}
+function avaSay(id, msg, ms) {
+  const b = document.getElementById(id); if (!b) return;
+  b.textContent = msg || avaMessage();
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms || 4500);
+}
+function homeHello() { if (document.getElementById('picker-screen').style.display !== 'none' && !document.getElementById('onb').classList.contains('open')) avaSay('ava-bubble'); }
+setTimeout(homeHello, 2200);
+
+/* ---- Trophées ---- */
+const AVA_TROPHIES = [
+  { id: 'first_book', i: '📖', n: 'Premier livre', d: 'Ouvrir un livre dans le lecteur' },
+  { id: 'first_video', i: '🎬', n: 'Première vidéo', d: 'Ouvrir une vidéo depuis un QR code' },
+  { id: 'vid10', i: '📺', n: 'Cinéphile', d: 'Ouvrir 10 vidéos' },
+  { id: 'read60', i: '⏱️', n: '1 heure', d: '1 h de lecture au total' },
+  { id: 'read600', i: '🧠', n: '10 heures', d: '10 h de lecture au total' },
+  { id: 'streak7', i: '🔥', n: 'Une semaine', d: '7 jours de révision d\'affilée' },
+  { id: 'streak30', i: '🌋', n: 'Un mois', d: '30 jours d\'affilée' },
+  { id: 'night', i: '🌙', n: 'Hibou', d: 'Réviser après 20 h' },
+  { id: 'book_end', i: '🏁', n: 'Livre terminé', d: 'Arriver à la dernière page d\'un livre' },
+  { id: 'lvl4', i: '🛡️', n: 'Guerrier', d: 'Atteindre le niveau 4' },
+  { id: 'lvl7', i: '👑', n: 'Légende', d: 'Atteindre le niveau 7' },
+];
+function avaTrophy(id) {
+  ava.trophies = ava.trophies || {};
+  if (ava.trophies[id]) return;
+  ava.trophies[id] = dayStr(new Date()); avaSave(ava);
+  const tr = AVA_TROPHIES.find((x) => x.id === id); if (!tr) return;
+  const el = document.createElement('div');
+  el.className = 'tro-pop';
+  el.innerHTML = `<span class="tp-i">${tr.i}</span><span><b>Trophée débloqué !</b>${tr.n}</span>`;
+  document.body.appendChild(el);
+  if (navigator.vibrate) navigator.vibrate([15, 40, 15]);
+  setTimeout(() => el.classList.add('out'), 3200); setTimeout(() => el.remove(), 3700);
+  renderAvatar();
+}
+
+/* ---- Tenues à débloquer ---- */
+const AVA_OUTFITS = [
+  { id: 'tshirt', n: 'T-shirt', lv: 0 }, { id: 'polo', n: 'Polo', lv: 1 }, { id: 'hoodie', n: 'Sweat', lv: 2 },
+  { id: 'carreaux', n: 'Chemise', lv: 3 }, { id: 'jean', n: 'Veste jean', lv: 4 }, { id: 'toge', n: 'Toge', lv: 5 },
+  { id: 'maillot', n: 'Maillot CI', lv: 6 },
+];
+function renderAvaExtras() {
+  const lv = avaLevel(ava.xp), L = ava.look || {};
+  const o = document.getElementById('ava-outfits');
+  if (o) o.innerHTML = AVA_OUTFITS.map((x) => {
+    const lock = x.lv > lv;
+    return `<button data-outfit="${x.id}" data-lv="${x.lv}" class="${(L.outfit || 'tshirt') === x.id ? 'on' : ''} ${lock ? 'lock' : ''}">${avatarSVG(0, ava.color, 'ok', 46, Object.assign({}, L, { outfit: x.id }), lock)}<span>${lock ? '🔒 Niv. ' + (x.lv + 1) : x.n}</span></button>`;
+  }).join('');
+  const tr = document.getElementById('ava-trophies'), got = ava.trophies || {};
+  if (tr) tr.innerHTML = AVA_TROPHIES.map((x) => `<div class="${got[x.id] ? 'got' : ''}" title="${x.d}"><span>${got[x.id] ? x.i : '?'}</span><b>${x.n}</b><i>${x.d}</i></div>`).join('');
+  const n = document.getElementById('ava-tro-n'); if (n) n.textContent = `${Object.keys(got).length}/${AVA_TROPHIES.length}`;
+}
+
+/* ---------------- Guide de démarrage (première ouverture) ---------------- */
+(function onboarding() {
+  const ov = document.getElementById('onb'), track = document.getElementById('onb-track');
+  const dots = [...document.querySelectorAll('#onb-dots span')], next = document.getElementById('onb-next');
+  let i = 0;
+  document.getElementById('onb-art1').innerHTML = `<div class="art-book"><div class="art-cover">LEVEL UP<br><b>BAC</b></div><div class="art-pdf">PDF</div></div>`;
+  document.getElementById('onb-art2').innerHTML = `<div class="art-page"><i></i><i style="width:55%"></i><i style="width:65%"></i><i style="width:40%"></i>
+    <div class="art-qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges">${(() => { let s = ''; for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); const on = f ? ((x % 20 === 0 || y % 20 === 0 || x === 6 || y === 6 || x === 14 || y === 14) || ((x % 14 >= 2 && x % 14 <= 4) && (y % 14 >= 2 && y % 14 <= 4))) : ((x * 7 + y * 13 + x * y) % 3 === 0); if (on) s += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } return s; })()}</svg></div>
+    <span class="art-hand"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l.5-.1a1.5 1.5 0 0 1 2.5 1.1v.2a1.5 1.5 0 0 1 2.5 1.1v.3a1.5 1.5 0 0 1 2.5 1.1V17a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.6 16.6a1.6 1.6 0 0 1 2.3-2.2L9 16z"/></svg></span></div>`;
+  const lk = (ava && ava.look) || {};
+  document.getElementById('onb-art3').innerHTML = `<div class="art-evo">${avatarSVG(0, ava.color, 'ok', 70, lk)}<span>›</span>${avatarSVG(3, ava.color, 'ok', 84, lk)}<span>›</span>${avatarSVG(6, ava.color, 'ok', 100, lk)}</div>`;
+  function go(n) {
+    i = Math.max(0, Math.min(2, n));
+    track.style.transform = `translateX(${-i * 100}%)`;
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    next.textContent = i === 2 ? "C'est parti !" : 'Suivant';
+  }
+  function close() { ov.classList.remove('open'); try { localStorage.setItem('lub-onb', '1'); } catch (e) {} setTimeout(homeHello, 500); }
+  window.openOnboarding = () => { go(0); ov.classList.add('open'); };
+  next.addEventListener('click', () => (i === 2 ? close() : go(i + 1)));
+  document.getElementById('onb-skip').addEventListener('click', close);
+  let x0 = null;
+  track.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', (e) => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+  });
+  document.getElementById('guide-again').addEventListener('click', (e) => { e.preventDefault(); window.openOnboarding(); });
+  let seen = null; try { seen = localStorage.getItem('lub-onb'); } catch (e) {}
+  if (!seen) setTimeout(window.openOnboarding, 400);
+})();
+
+
+/* ---------------- Animation d'ouverture : le logo vole à sa place ---------------- */
+(function splashFinish() {
+  const sp = document.getElementById('splash'); if (!sp) return;
+  let done = false;
+  const end = () => {
+    if (done) return; done = true;
+    const card = sp.querySelector('.sp-card'), target = document.querySelector('.home-logo');
+    const r1 = card.getBoundingClientRect(), r2 = target && target.getBoundingClientRect();
+    if (r2 && r2.width && document.getElementById('picker-screen').style.display !== 'none') {
+      const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2), dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+      sp.classList.add('fly');
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(${r2.width / r1.width}, ${r2.height / r1.height})`;
+      card.style.borderRadius = '14px';
+      setTimeout(() => sp.classList.add('fade'), 380);
+    } else sp.classList.add('fade');
+    setTimeout(() => sp.remove(), 800);
+  };
+  sp.addEventListener('click', end);
+  setTimeout(end, 1750);
+})();
 
 /* ---------------- Historique ---------------- */
 function getHistory() {
