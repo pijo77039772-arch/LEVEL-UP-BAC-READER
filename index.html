@@ -962,7 +962,7 @@
   #viewer.rd-nuit .page-wrap canvas { filter: invert(.88) hue-rotate(180deg) brightness(.95) contrast(.92); }
   #viewer.rd-nuit .page-wrap { background: #1a1a1a; }
   #focus-pill { position: fixed; left: 50%; top: 74px; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; z-index: 40; display: flex; align-items: center; gap: 8px;
-    background: #0f2236; border: 1.5px solid #F4C542; color: #fff; border-radius: 20px; padding: 6px 8px 6px 12px; font: 700 13px var(--ui); box-shadow: 0 8px 20px rgba(0,0,0,.4); transition: all .3s; }
+    background: #0f2236; border: 1.5px solid #F4C542; color: #fff; border-radius: 20px; padding: 6px 8px 6px 12px; font: 700 13px var(--ui); box-shadow: 0 8px 20px rgba(0,0,0,.4); transition: opacity .3s; will-change: left, top; }
   #focus-pill.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   #focus-pill .ico { width: 16px; height: 16px; color: var(--gold); } #focus-pill b { font-variant-numeric: tabular-nums; font-size: 15px; }
   #focus-msg { color: rgba(255,255,255,.7); font-weight: 600; font-size: 12px; } #focus-stop { border: 0; background: rgba(255,255,255,.1); color: #fff; width: 26px; height: 26px; border-radius: 50%; }
@@ -980,7 +980,7 @@
   #viewer.rd-nocturne .page-wrap::after { content: ''; position: absolute; inset: 0; background: rgba(255, 176, 40, .28); mix-blend-mode: multiply; pointer-events: none; z-index: 1; border-radius: inherit; }
   #focus-pill { touch-action: none; cursor: grab; user-select: none; }
   #focus-pill.moved { transform: none !important; }
-  #focus-pill.drag { cursor: grabbing; box-shadow: 0 14px 30px rgba(0,0,0,.55); }
+  #focus-pill.drag { cursor: grabbing; box-shadow: 0 14px 30px rgba(0,0,0,.55); transition: none; }
   .art-page2 { position: relative; width: 230px; height: 160px; background: #F3EEE3; border-radius: 12px; padding: 14px 16px; box-sizing: border-box; text-align: left; overflow: hidden; }
   .art-page2 > i { display: block; height: 6px; border-radius: 3px; background: #d8cfbd; margin-bottom: 7px; }
   .ap-tag { display: inline-block; background: #2E8B57; color: #fff; font: 800 9px var(--ui); padding: 3px 8px; border-radius: 8px; }
@@ -3415,7 +3415,7 @@ function focusDone() {
     start = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
     pill.setPointerCapture(e.pointerId); pill.classList.add('drag');
   });
-  pill.addEventListener('pointermove', (e) => { if (start && e.pointerId === start.id) place(e.clientX - start.dx, e.clientY - start.dy); });
+  pill.addEventListener('pointermove', (e) => { if (start && e.pointerId === start.id) { e.preventDefault(); place(e.clientX - start.dx, e.clientY - start.dy); } }, { passive: false });
   const end = (e) => {
     if (!start || e.pointerId !== start.id) return; start = null; pill.classList.remove('drag');
     const r = pill.getBoundingClientRect(); try { localStorage.setItem('lub-focus-pos', JSON.stringify([r.left, r.top])); } catch (err) {}
