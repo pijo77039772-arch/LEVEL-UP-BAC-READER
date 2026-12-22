@@ -620,6 +620,113 @@
   .cov .c-pct { display: flex; align-items: center; gap: 4px; }
   .cov .c-pct .ico { width: 12px; height: 12px; }
   .hero .h-k { white-space: nowrap; }
+
+  /* ---- v3 : retrait de la boîte à viser, fluidité, animation de lancement ---- */
+  #scanner-btn, #scan-box, #scan-result { display: none !important; }
+  #topbar { background: #0f2236; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #zoom-controls { background: rgba(15,34,54,0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .page-wrap { box-shadow: 0 2px 8px rgba(0,0,0,.28); }
+  .page-wrap::before { animation: none; background: #eef1f5; }
+  .page-wrap canvas { transform: translateZ(0); }
+  #viewer { touch-action: pan-x pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .textLayer { display: none; }
+  .qr-auto { box-shadow: none; border-radius: 10px; animation: qrHint 1.6s ease-out 2; }
+  .qr-auto:active { background: rgba(35,160,106,0.14); }
+  @keyframes qrHint { 0% { box-shadow: 0 0 0 0 rgba(35,160,106,.55); } 100% { box-shadow: 0 0 0 16px rgba(35,160,106,0); } }
+  .qr-auto.tapped { animation: qrTap .5s ease-out; }
+  @keyframes qrTap { 0% { box-shadow: 0 0 0 0 rgba(244,197,66,.9); background: rgba(244,197,66,.25); }
+    100% { box-shadow: 0 0 0 26px rgba(244,197,66,0); background: rgba(244,197,66,0); } }
+  #launch { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,12,22,0); transition: background .3s ease; pointer-events: none; }
+  #launch.on { background: rgba(5,12,22,0.55); }
+  #launch-card { position: fixed; left: 50%; top: 50%; border-radius: 22px; overflow: hidden; background: #0f2236; color: #fff;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55); will-change: transform, opacity; font-family: var(--ui); }
+  #launch.done #launch-card { transition: transform .24s ease-in, opacity .24s ease-in !important; transform: translate(-50%, -50%) scale(1.08) !important; opacity: 0 !important; }
+  .lc-media { width: 100%; aspect-ratio: 16/9; background: #1c3f63; }
+  .lc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lc-link { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gold); }
+  .lc-link .ico { width: 42px; height: 42px; }
+  .lc-play { position: absolute; left: 50%; top: calc((100% - 64px) / 2); transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%;
+    background: #fff; color: #1F6D45; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  .lc-play svg { width: 26px; height: 26px; margin-left: 4px; }
+  #launch.on .lc-play { animation: playPop .45s cubic-bezier(.3,1.6,.5,1) .12s both; }
+  @keyframes playPop { from { transform: translate(-50%, -50%) scale(.4); } to { transform: translate(-50%, -50%) scale(1); } }
+  .lc-foot { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-weight: 700; font-size: 14px; }
+  .lc-ring { width: 30px; height: 30px; transform: rotate(-90deg); }
+  .lc-ring circle { fill: none; stroke-width: 4; }
+  .lc-ring .bg { stroke: rgba(255,255,255,.15); }
+  .lc-ring .fg { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 94.3; stroke-dashoffset: 94.3; }
+  #launch.on .lc-ring .fg { transition: stroke-dashoffset .5s linear .05s; stroke-dashoffset: 0; }
+
+  #remind-card { width: 100%; margin-top: 14px; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #fff; text-align: left; font-family: var(--ui); cursor: pointer; }
+  #remind-card .r-ico { width: 38px; height: 38px; border-radius: 12px; background: rgba(244,197,66,.14); color: var(--gold); display: flex; align-items: center; justify-content: center; flex: none; }
+  #remind-card .r-ico .ico { width: 20px; height: 20px; }
+  #remind-card .r-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  #remind-card .r-txt b { font-size: 14px; }
+  #remind-card .r-txt span { font-size: 12px; color: rgba(255,255,255,.6); }
+  .r-sw { width: 42px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.18); position: relative; flex: none; transition: background .2s; }
+  .r-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  #remind-card.on .r-sw { background: #23a06a; }
+  #remind-card.on .r-sw::after { transform: translateX(18px); }
+
+  /* ---- Avatar ---- */
+  #ava-card { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 14px; border-radius: 20px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(35,160,106,.18), rgba(47,125,225,.12)); border: 1px solid rgba(255,255,255,.1); color: #fff; text-align: left; font-family: var(--ui); }
+  #ava-mini { width: 64px; height: 64px; flex: none; }
+  .ava-svg { overflow: visible; animation: avaBob 2.6s ease-in-out infinite; }
+  .ava-svg.tired { animation: avaBob 4s ease-in-out infinite; filter: saturate(.5); }
+  @keyframes avaBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .ava-eyes { animation: blink 4.5s infinite; transform-origin: 60px 47px; }
+  @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .ava-aura { animation: aura 2.2s ease-in-out infinite; transform-origin: 60px 66px; }
+  @keyframes aura { 0%,100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+  .ava-wings { animation: wings 1.4s ease-in-out infinite; transform-origin: 60px 64px; }
+  @keyframes wings { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(1.08); } }
+  .ava-sparks { animation: spark 1.6s ease-in-out infinite; }
+  @keyframes spark { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  .ava-svg.poke { animation: poke .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes poke { 0% { transform: scale(1); } 40% { transform: scale(1.12) rotate(-4deg); } 100% { transform: scale(1); } }
+  .ava-info { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ava-info b { font-size: 15px; }
+  #ava-form, #ava-xp { font-size: 12px; color: rgba(255,255,255,.65); }
+  .ava-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .ava-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #23a06a, #f4c542); transition: width .6s cubic-bezier(.2,.9,.3,1); }
+  .ava-go { font-size: 26px; color: rgba(255,255,255,.5); }
+  #ava-sheet { position: fixed; inset: 0; z-index: 90; background: rgba(5,12,22,.6); display: none; align-items: flex-end; justify-content: center; }
+  #ava-sheet.open { display: flex; }
+  .ava-panel { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: #0f2236; border-radius: 26px 26px 0 0; padding: 22px 20px 30px;
+    color: #fff; font-family: var(--ui); text-align: center; position: relative; animation: sheetUp .3s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sheetUp { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ava-x { position: absolute; right: 14px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: #fff; font-size: 16px; }
+  #ava-big { display: flex; justify-content: center; cursor: pointer; }
+  #ava-name-in { margin: 6px auto 4px; width: 70%; text-align: center; font: 800 20px var(--ui); color: #fff; background: transparent; border: 0; border-bottom: 1px dashed rgba(255,255,255,.25); padding: 4px; outline: none; }
+  .ava-form-big { color: var(--gold); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .ava-bar.big { height: 12px; border-radius: 6px; }
+  .ava-next { font-size: 13px; color: rgba(255,255,255,.7); margin: 8px 0 14px; }
+  .ava-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .ava-stats div { background: rgba(255,255,255,.05); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+  .ava-stats b { font-size: 18px; } .ava-stats span { font-size: 11px; color: rgba(255,255,255,.6); }
+  .ava-colors { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .ava-colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
+  .ava-colors button.on { border-color: #fff; transform: scale(1.12); }
+  .ava-path { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; }
+  .ava-path div { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .4; }
+  .ava-path div.got { opacity: 1; } .ava-path div.cur span { color: var(--gold); }
+  .ava-path span { font-size: 10px; line-height: 1.1; }
+  .ava-path .ava-svg { animation: none; }
+  .ava-rules { font-size: 11px; color: rgba(255,255,255,.5); line-height: 1.5; margin-top: 10px; }
+  .ava-float { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 98; pointer-events: none; font: 800 16px var(--ui);
+    color: #f4c542; text-shadow: 0 2px 8px rgba(0,0,0,.5); animation: floatUp 1.3s ease-out forwards; }
+  @keyframes floatUp { from { opacity: 0; transform: translate(-50%, 10px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -50px); } }
+  .ava-lvup { position: fixed; inset: 0; z-index: 100; background: rgba(5,12,22,.75); display: flex; align-items: center; justify-content: center; animation: fadeIn .25s; }
+  .ava-lvup.out { opacity: 0; transition: opacity .4s; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .lv-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; font-family: var(--ui); animation: lvPop .6s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes lvPop { from { transform: scale(.3); opacity: 0; } }
+  .lv-box b { font-size: 28px; color: #f4c542; } .lv-box span { font-size: 14px; color: rgba(255,255,255,.8); }
+  .lv-burst { position: absolute; left: 50%; top: 75px; }
+  .lv-burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: burst 1s ease-out forwards; }
+  @keyframes burst { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(360deg); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -631,6 +738,9 @@
       <button class="chip-btn" id="install-btn"><span class="ico" data-i="download"></span>Installer</button>
     </header>
     <div id="picker-card">
+      <button id="ava-card"><div id="ava-mini"></div><div class="ava-info"><b id="ava-name">Ton avatar</b>
+        <span id="ava-form">Novice · Niv. 1</span><div class="ava-bar"><i id="ava-bar-fill"></i></div><span id="ava-xp">0 XP</span></div>
+        <span class="ava-go">›</span></button>
       <div class="greet" id="greet">Bonjour<b>Prêt à monter de level ?</b></div>
       <div id="library"></div>
       <p id="picker-text">Ouvre ton ebook LEVEL UP BAC (fichier PDF) ou scanne un QR code.</p>
@@ -643,6 +753,9 @@
         <a href="#" class="q wa" id="home-wa"><span class="ico" data-i="chat"></span>Aide WhatsApp</a>
         <a href="#" class="q" id="home-shop"><span class="ico" data-i="bag"></span>Boutique</a>
       </div>
+      <button id="remind-card" style="display:none"><span class="r-ico"><span class="ico" data-i="bell"></span></span>
+        <span class="r-txt"><b id="remind-t">Rappels de révision</b><span id="remind-s">Une notification le soir si tu n'as pas révisé</span></span>
+        <span class="r-sw" id="remind-sw"></span></button>
       <div id="picker-back-link"><a href="#" id="picker-back-link-a"><span class="ico" data-i="back"></span>Retour à la lecture</a></div>
       <div class="home-foot">LEVEL UP BAC · Le Bac, c'est ton prochain level !</div>
     </div>
@@ -725,6 +838,25 @@
   <div id="hist-list"></div>
 </div>
 
+<div id="launch"><div id="launch-card"><div class="lc-media"></div>
+  <div class="lc-foot"><svg class="lc-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg"/></svg>
+  <span class="lc-txt">Ouverture de la vidéo…</span></div><span class="lc-play"></span></div></div>
+<div id="ava-sheet"><div class="ava-panel">
+  <button class="ava-x" id="ava-close">✕</button>
+  <div id="ava-big"></div>
+  <input id="ava-name-in" maxlength="16" placeholder="Nom de ton avatar" />
+  <div class="ava-form-big" id="ava-form-big"></div>
+  <div class="ava-bar big"><i id="ava-bar-big"></i></div>
+  <div class="ava-next" id="ava-next"></div>
+  <div class="ava-stats">
+    <div><b id="ava-s-energy">100%</b><span>Énergie</span></div>
+    <div><b id="ava-s-streak">0</b><span>Jours d'affilée</span></div>
+    <div><b id="ava-s-today">0</b><span>XP aujourd'hui</span></div>
+  </div>
+  <div class="ava-colors" id="ava-colors"></div>
+  <div class="ava-path" id="ava-path"></div>
+  <p class="ava-rules">+3 XP par page lue (au moins 6 s) · +5 XP par vidéo · +20 XP la première lecture du jour.<br>Chaque jour sans réviser, ton avatar perd 12 % de son XP et peut redescendre de niveau.</p>
+</div></div>
 <div id="lub-toast"></div>
 
 <script>
@@ -1019,7 +1151,8 @@ async function renderPageInto(wrap, zoomMultiplier) {
   if (wrap.style.aspectRatio !== ar) wrap.style.aspectRatio = ar;
   const oldCanvas = wrap.querySelector('canvas');
   const cssWidth = wrap.clientWidth || 800;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const fast = Date.now() - (window.__lastScroll || 0) < 160 && wrap.dataset.rendered !== '1';
+  const dpr = fast ? 1 : Math.min(window.devicePixelRatio || 1, 2.5);
   let scale = (cssWidth * dpr * zoomMultiplier) / baseViewport.width;
   const px = baseViewport.width * baseViewport.height * scale * scale;
   if (px > MAX_CANVAS_PIXELS) scale *= Math.sqrt(MAX_CANVAS_PIXELS / px);
@@ -1041,12 +1174,19 @@ async function renderPageInto(wrap, zoomMultiplier) {
 
   wrap.classList.add('loaded');
   wrap.dataset.rendered = '1';
-  wrap.dataset.renderedZoom = String(zoomMultiplier);
-  if (typeof queueAutoQR === 'function') queueAutoQR(wrap, newCanvas);
+  wrap.dataset.renderedZoom = fast ? 'low' : String(zoomMultiplier);
+  if (fast) {
+    const sharpen = () => {
+      if (!wrap.isConnected || wrap.dataset.renderedZoom !== 'low') return;
+      if (Date.now() - (window.__lastScroll || 0) < 160) { setTimeout(sharpen, 200); return; }
+      if (wrapDistance(wrap) < viewer.clientHeight * 1.5) requestRender(wrap, currentRenderZoom);
+    };
+    setTimeout(sharpen, 200);
+  }
+  if (!fast && typeof queueAutoQR === 'function') queueAutoQR(wrap, newCanvas);
 
   // La couche de texte (pour sélectionner / copier) est préparée plus
   // tard, quand le téléphone est libre : elle ne ralentit plus l'affichage.
-  scheduleTextLayer(wrap, page, cssWidth, baseViewport);
 }
 
 function scheduleTextLayer(wrap, page, cssWidth, baseViewport) {
@@ -1090,10 +1230,18 @@ function unloadFarPages() {
     }
   });
 }
-let unloadTimer = null;
+let unloadTimer = null, sharpenTimer = null;
 viewer.addEventListener('scroll', () => {
+  window.__lastScroll = Date.now();
   clearTimeout(unloadTimer);
   unloadTimer = setTimeout(unloadFarPages, 400);
+  clearTimeout(sharpenTimer);
+  sharpenTimer = setTimeout(() => {
+    // une fois le défilement arrêté : les pages dessinées vite sont redessinées nettes
+    document.querySelectorAll('.page-wrap.loaded').forEach((w) => {
+      if (w.dataset.renderedZoom === 'low' && wrapDistance(w) < viewer.clientHeight) requestRender(w, currentRenderZoom);
+    });
+  }, 180);
 }, { passive: true });
 
 const renderObserver = new IntersectionObserver((entries) => {
@@ -1114,6 +1262,7 @@ const pageTrackObserver = new IntersectionObserver((entries) => {
       if (!doc) return;
       doc.currentPage = num;
       if (typeof saveProgress === 'function') saveProgress(doc);
+      if (typeof avatarPageSeen === 'function') avatarPageSeen(doc, num);
       if (docId === activeDocId) {
         pageInfoEl.textContent = `Page ${num} / ${doc.numPages}`;
       }
@@ -1577,6 +1726,7 @@ viewer.addEventListener('click', (e) => {
 /* ---------------- Icônes (style moderne, traits fins) ---------------- */
 const SVG = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 window.ICONS = {
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   home: SVG('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'),
   book: SVG('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>'),
   bookplus: SVG('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M11.5 7v6M8.5 10h6"/>'),
@@ -1612,6 +1762,7 @@ function hydrateIcons(root) {
   (root || document).querySelectorAll('[data-i]').forEach((el) => { el.innerHTML = ICONS[el.dataset.i] || ''; el.removeAttribute('data-i'); });
 }
 hydrateIcons();
+document.querySelector('#launch-card .lc-play').innerHTML = ICONS.play;
 
 /* ================================================================
    6) LEVEL UP BAC : FONCTIONS AVANCÉES
@@ -1807,6 +1958,7 @@ function markReadToday() {
     const days = readDays(); const today = dayStr(new Date());
     if (!days.includes(today)) { days.push(today); localStorage.setItem(DAYS_KEY, JSON.stringify(days.slice(-120))); }
   } catch (e) {}
+  syncReminderState();
 }
 function streakCount() {
   const set = new Set(readDays()); let n = 0; const d = new Date();
@@ -2044,22 +2196,321 @@ function youtubeId(url) {
 
 function addAutoHotspot(wrap, c, doc, num) {
   const pad = 0.004;
-  const isVid = !!youtubeId(c.url);
   const el = document.createElement('div');
-  el.className = 'qr-auto' + (c.y + c.h > 0.9 ? ' chip-up' : '') + (c.x + c.w / 2 > 0.75 ? ' chip-right' : (c.x + c.w / 2 < 0.25 ? ' chip-left' : ''));
+  el.className = 'qr-auto';
   el.style.left = ((c.x - pad) * 100) + '%';
   el.style.top = ((c.y - pad) * 100) + '%';
   el.style.width = ((c.w + 2 * pad) * 100) + '%';
   el.style.height = ((c.h + 2 * pad) * 100) + '%';
   el.title = c.url;
-  el.innerHTML = `<span class="qr-chip"><span class="play">${ico(isVid ? 'play' : 'link')}</span>${isVid ? 'Voir la vidéo' : 'Ouvrir le lien'}</span>`;
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     addHistory({ t: c.url, s: 'livre', b: doc.name, p: num });
-    if (/^https?:\/\//i.test(c.url)) openHotspot(c.url); // ouverture directe, dans le geste de l'élève
+    if (/^https?:\/\//i.test(c.url)) launchVideo(el, c.url);
     else showQrSheet(c.url, 'livre');
   });
   wrap.appendChild(el);
+}
+
+/* Petite animation avant d'ouvrir la vidéo : le QR « s'allume », une
+   carte avec l'aperçu de la vidéo jaillit du QR vers le centre, l'anneau
+   se remplit, puis la vidéo s'ouvre (environ une demi-seconde). */
+let launching = false;
+function launchVideo(el, url) {
+  if (launching) return;
+  launching = true;
+  if (typeof gainXP === 'function') gainXP(5, 'vid:' + url);
+  if (navigator.vibrate) navigator.vibrate(12);
+  el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped');
+  const id = youtubeId(url);
+  const ov = document.getElementById('launch');
+  const card = document.getElementById('launch-card');
+  card.querySelector('.lc-media').innerHTML = id
+    ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg" alt="" onerror="this.remove()">`
+    : `<div class="lc-link">${ico('link')}</div>`;
+  card.querySelector('.lc-txt').textContent = id ? 'Ouverture de la vidéo…' : 'Ouverture du lien…';
+  const r = el.getBoundingClientRect();
+  const W = Math.min(window.innerWidth * 0.84, 420), H = W * 9 / 16 + 64;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  const sx = r.width / W, sy = r.height / H;
+  const dx = (r.left + r.width / 2) - cx, dy = (r.top + r.height / 2) - cy;
+  card.style.width = W + 'px'; card.style.height = H + 'px';
+  card.style.transition = 'none';
+  card.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+  card.style.opacity = '0.2';
+  ov.classList.remove('done');
+  ov.style.display = 'block';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    card.style.transition = 'transform .34s cubic-bezier(.2,.9,.25,1.15), opacity .2s ease';
+    card.style.transform = 'translate(-50%, -50%) scale(1)';
+    card.style.opacity = '1';
+    ov.classList.add('on');
+  }));
+  setTimeout(() => {
+    const w = window.open(url, '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} }
+    ov.classList.add('done');
+    setTimeout(() => {
+      ov.classList.remove('on', 'done'); ov.style.display = 'none'; launching = false;
+      if (!w) showQrSheet(url, 'livre', true); // navigateur trop strict : bouton manuel
+    }, 260);
+  }, 560);
+}
+
+
+/* Toucher un QR code que la détection automatique n'a pas encore repéré :
+   on lit juste la zone touchée et, si c'est un QR, la vidéo s'ouvre. */
+viewer.addEventListener('click', async (e) => {
+  if (e.target.closest('.qr-auto, button, a')) return;
+  const wrap = e.target.closest('.page-wrap');
+  const canvas = wrap && wrap.querySelector('canvas');
+  if (!canvas || !canvas.width) return;
+  const r = canvas.getBoundingClientRect();
+  const kx = canvas.width / r.width, ky = canvas.height / r.height;
+  const px = (e.clientX - r.left) * kx, py = (e.clientY - r.top) * ky;
+  const s = canvas.width * 0.26;
+  let hit = null;
+  const bd = await getBarcodeDetector();
+  if (bd) {
+    try {
+      const c = document.createElement('canvas');
+      const x = Math.max(0, px - s / 2), y = Math.max(0, py - s / 2);
+      c.width = Math.round(s); c.height = Math.round(s);
+      c.getContext('2d').drawImage(canvas, x, y, s, s, 0, 0, s, s);
+      const codes = await bd.detect(c);
+      if (codes[0]) { const b = codes[0].boundingBox; hit = { text: codes[0].rawValue, x0: x + b.x, y0: y + b.y, x1: x + b.x + b.width, y1: y + b.y + b.height }; }
+    } catch (err) {}
+  }
+  if (!hit) hit = jsqrOn(canvas, px - s / 2, py - s / 2, s, s, 420);
+  if (!hit) return;
+  const doc = docs.find((d) => d.id === parseInt(wrap.dataset.docId, 10));
+  const num = parseInt(wrap.dataset.pageNum, 10);
+  const W = canvas.width, H = canvas.height;
+  const c = { x: hit.x0 / W, y: hit.y0 / H, w: (hit.x1 - hit.x0) / W, h: (hit.y1 - hit.y0) / H, url: hit.text };
+  const already = [...wrap.querySelectorAll('.qr-auto')].find((n) => n.title === hit.text);
+  if (already) { already.click(); return; }
+  addAutoHotspot(wrap, c, doc || { name: '' }, num);
+  wrap.querySelector('.qr-auto:last-of-type').click();
+});
+
+
+/* ---------------- Rappels de révision (notifications) ----------------
+   Le lecteur note le dernier jour de révision dans son stockage hors ligne ;
+   le téléphone réveille l'application de temps en temps (Chrome Android,
+   application installée) et, le soir, si tu n'as pas révisé, une
+   notification te le rappelle. */
+const REMIND_KEY = 'lub-remind';
+async function syncReminderState() {
+  try {
+    const c = await caches.open('lub-state');
+    await c.put('/__lub_state', new Response(JSON.stringify({
+      days: readDays().slice(-14), streak: streakCount(),
+      on: localStorage.getItem(REMIND_KEY) === '1',
+    }), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) {}
+}
+async function enableReminders() {
+  if (!('Notification' in window)) { toast("Ton navigateur ne permet pas les notifications."); return false; }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { toast('Notifications refusées : active-les dans les réglages du navigateur.'); return false; }
+  localStorage.setItem(REMIND_KEY, '1');
+  await syncReminderState();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if ('periodicSync' in reg) {
+      const st = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null);
+      if (!st || st.state === 'granted') await reg.periodicSync.register('lub-rappel', { minInterval: 6 * 60 * 60 * 1000 });
+    }
+    reg.showNotification('Rappels activés 🔥', { body: "On te préviendra le soir si tu n'as pas encore révisé.", icon: 'icon-192.png', badge: 'icon-192.png', tag: 'lub-on' });
+  } catch (e) {}
+  return true;
+}
+function renderRemindCard() {
+  const card = document.getElementById('remind-card');
+  if (!card) return;
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) { card.style.display = 'none'; return; }
+  card.style.display = 'flex';
+  const on = localStorage.getItem(REMIND_KEY) === '1' && Notification.permission === 'granted';
+  card.classList.toggle('on', on);
+  document.getElementById('remind-s').textContent = on
+    ? "Activés : on te prévient le soir si tu sautes une révision"
+    : "Une notification le soir si tu n'as pas révisé";
+}
+document.getElementById('remind-card').addEventListener('click', async () => {
+  const on = localStorage.getItem(REMIND_KEY) === '1' && Notification.permission === 'granted';
+  if (on) { localStorage.setItem(REMIND_KEY, '0'); await syncReminderState(); toast('Rappels désactivés'); }
+  else await enableReminders();
+  renderRemindCard();
+});
+renderRemindCard();
+syncReminderState();
+// À l'ouverture : si hier a été sauté, un petit mot d'encouragement.
+(function missedYesterday() {
+  const days = new Set(readDays()); if (!days.size) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const today = dayStr(new Date());
+  const key = 'lub-missed-shown';
+  if (!days.has(dayStr(y)) && !days.has(today) && localStorage.getItem(key) !== today) {
+    localStorage.setItem(key, today);
+    setTimeout(() => toast("Tu as sauté un jour 😅 Ouvre un livre 10 minutes pour relancer ta flamme !"), 1200);
+  }
+})();
+
+
+/* ================= Avatar qui évolue avec la révision =================
+   Il gagne de l'XP quand on lit, en perd chaque jour sans révision,
+   et change d'apparence à chaque niveau. */
+const AVA_KEY = 'lub-avatar';
+const AVA_LEVELS = [
+  { xp: 0, name: 'Novice' }, { xp: 80, name: 'Apprenti' }, { xp: 250, name: 'Étudiant' },
+  { xp: 600, name: 'Guerrier' }, { xp: 1200, name: 'Champion' }, { xp: 2200, name: 'Maître' },
+  { xp: 4000, name: 'Légende du BAC' },
+];
+const AVA_COLORS = ['#23a06a', '#2f7de1', '#e8792b', '#8b5cf6', '#e0457b', '#14b8c4'];
+function avaLoad() {
+  let s; try { s = JSON.parse(localStorage.getItem(AVA_KEY) || 'null'); } catch (e) {}
+  return s || { xp: 0, name: '', color: AVA_COLORS[0], last: null, today: null, todayXp: 0, seen: [], energy: 100, lost: 0 };
+}
+function avaSave(s) { try { localStorage.setItem(AVA_KEY, JSON.stringify(s)); } catch (e) {} }
+function avaLevel(xp) { let i = 0; AVA_LEVELS.forEach((l, k) => { if (xp >= l.xp) i = k; }); return i; }
+let ava = avaLoad();
+
+// Au démarrage : on applique la perte pour les jours sautés.
+(function avaDecay() {
+  const today = dayStr(new Date());
+  if (ava.today !== today) { ava.today = today; ava.todayXp = 0; ava.seen = []; }
+  if (ava.last && ava.last !== today) {
+    const missed = Math.floor((new Date(today) - new Date(ava.last)) / 86400000) - 1;
+    if (missed > 0 && ava.xp > 0) {
+      const before = ava.xp;
+      ava.xp = Math.floor(ava.xp * Math.pow(0.88, missed));
+      ava.energy = Math.max(10, 100 - missed * 25);
+      ava.lost = before - ava.xp;
+      ava.lastDecay = ava.decayShown === today ? ava.lastDecay : { lost: ava.lost, missed, down: avaLevel(ava.xp) < avaLevel(before) };
+    }
+  }
+  avaSave(ava);
+})();
+
+function gainXP(n, key) {
+  const today = dayStr(new Date());
+  if (ava.today !== today) { ava.today = today; ava.todayXp = 0; ava.seen = []; }
+  if (key) { if (ava.seen.includes(key)) return; ava.seen.push(key); if (ava.seen.length > 400) ava.seen.shift(); }
+  if (ava.todayXp >= 300) return; // plafond quotidien
+  const lv0 = avaLevel(ava.xp);
+  if (ava.last !== today) { n += 20; ava.energy = 100; }
+  ava.last = today;
+  ava.xp += n; ava.todayXp += n;
+  avaSave(ava);
+  renderAvatar();
+  avaFloat('+' + n + ' XP');
+  const lv1 = avaLevel(ava.xp);
+  if (lv1 > lv0) avaLevelUp(lv1);
+}
+let avaDwell = null;
+function avaPageSeen(doc, num) {
+  clearTimeout(avaDwell);
+  avaDwell = setTimeout(() => { if (doc.currentPage === num) gainXP(3, (doc.key || doc.name) + '|' + num); }, 6000);
+}
+
+/* Dessin de l'avatar : chaque niveau ajoute un élément. */
+function avatarSVG(lv, color, mood, size) {
+  const sad = mood === 'tired';
+  const body = sad ? '#7b8a99' : color;
+  const g = [];
+  g.push(`<defs><radialGradient id="aura${size}" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bd${size}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body}"/><stop offset="1" stop-color="${body}" stop-opacity=".75"/></linearGradient></defs>`);
+  if (lv >= 4 && !sad) g.push(`<circle cx="60" cy="66" r="56" fill="url(#aura${size})" class="ava-aura"/>`);
+  if (lv >= 6 && !sad) g.push(`<g class="ava-wings" fill="#f4c542" opacity=".9"><path d="M30 70 C6 58 4 34 14 26 C18 44 26 52 36 58Z"/><path d="M90 70 C114 58 116 34 106 26 C102 44 94 52 84 58Z"/></g>`);
+  if (lv >= 2) g.push(`<path d="M38 78 Q60 72 82 78 L90 108 Q60 116 30 108Z" fill="${lv >= 5 ? '#c0392b' : '#1b3a5c'}" opacity=".95"/>`); // cape
+  g.push(`<rect x="36" y="70" width="48" height="38" rx="14" fill="url(#bd${size})"/>`); // corps
+  if (lv >= 3) g.push(`<path d="M60 78 l9 4 v8 c0 7 -5 11 -9 13 c-4 -2 -9 -6 -9 -13 v-8z" fill="#f4c542" stroke="#fff" stroke-width="1.5"/><text x="60" y="94" text-anchor="middle" font-size="9" font-weight="800" fill="#1b3a5c" font-family="sans-serif">B</text>`);
+  g.push(`<circle cx="60" cy="46" r="27" fill="url(#bd${size})"/>`); // tête
+  g.push(`<circle cx="60" cy="46" r="27" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`);
+  if (lv >= 1) g.push(`<rect x="33" y="30" width="54" height="7" rx="3.5" fill="#f4c542"/>`); // bandeau
+  if (sad) g.push(`<path d="M46 47 q5 3 10 0 M64 47 q5 3 10 0" stroke="#1b2733" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 60 q8 -5 16 0" stroke="#1b2733" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="86" y="24" font-size="11" fill="#9fb3c8" font-family="sans-serif" font-weight="700">z z</text>`);
+  else g.push(`<g class="ava-eyes"><circle cx="50" cy="47" r="5" fill="#fff"/><circle cx="70" cy="47" r="5" fill="#fff"/><circle cx="51" cy="48" r="2.6" fill="#0d1b2a"/><circle cx="71" cy="48" r="2.6" fill="#0d1b2a"/></g><path d="M51 58 q9 7 18 0" stroke="#0d1b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`);
+  if (lv >= 5) g.push(`<path d="M44 22 l6 -12 l10 9 l10 -9 l6 12z" fill="#f4c542" stroke="#fff" stroke-width="1.2"/><circle cx="60" cy="13" r="2.5" fill="#e0457b"/>`); // couronne
+  if (lv >= 6 && !sad) g.push(`<g class="ava-sparks" fill="#fff"><circle cx="18" cy="20" r="2"/><circle cx="104" cy="14" r="1.6"/><circle cx="110" cy="62" r="2"/><circle cx="10" cy="80" r="1.6"/></g>`);
+  g.push(`<ellipse cx="60" cy="116" rx="26" ry="3.5" fill="rgba(0,0,0,.25)"/>`);
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="ava-svg ${sad ? 'tired' : ''}">${g.join('')}</svg>`;
+}
+function avaMood() {
+  const today = dayStr(new Date());
+  return (ava.last && ava.last !== today && ava.energy < 100) ? 'tired' : 'ok';
+}
+function renderAvatar() {
+  const lv = avaLevel(ava.xp), L = AVA_LEVELS[lv], N = AVA_LEVELS[lv + 1];
+  const pct = N ? Math.round(((ava.xp - L.xp) / (N.xp - L.xp)) * 100) : 100;
+  const name = ava.name || 'Ton avatar';
+  const mini = document.getElementById('ava-mini');
+  if (mini) {
+    mini.innerHTML = avatarSVG(lv, ava.color, avaMood(), 64);
+    document.getElementById('ava-name').textContent = name;
+    document.getElementById('ava-form').textContent = `${L.name} · Niv. ${lv + 1}` + (avaMood() === 'tired' ? ' · fatigué' : '');
+    document.getElementById('ava-bar-fill').style.width = pct + '%';
+    document.getElementById('ava-xp').textContent = N ? `${ava.xp} / ${N.xp} XP` : `${ava.xp} XP · niveau max`;
+  }
+  const big = document.getElementById('ava-big');
+  if (big && document.getElementById('ava-sheet').classList.contains('open')) {
+    big.innerHTML = avatarSVG(lv, ava.color, avaMood(), 190);
+    document.getElementById('ava-form-big').textContent = `${L.name} · Niveau ${lv + 1}`;
+    document.getElementById('ava-bar-big').style.width = pct + '%';
+    document.getElementById('ava-next').textContent = N
+      ? `Encore ${N.xp - ava.xp} XP pour devenir « ${N.name} »`
+      : 'Tu as atteint la forme ultime. Ne la laisse pas retomber !';
+    document.getElementById('ava-s-energy').textContent = (avaMood() === 'tired' ? ava.energy : 100) + '%';
+    document.getElementById('ava-s-streak').textContent = streakCount();
+    document.getElementById('ava-s-today').textContent = ava.todayXp || 0;
+    document.getElementById('ava-colors').innerHTML = AVA_COLORS.map((c) =>
+      `<button data-c="${c}" style="background:${c}" class="${c === ava.color ? 'on' : ''}"></button>`).join('');
+    document.getElementById('ava-path').innerHTML = AVA_LEVELS.map((l, k) =>
+      `<div class="${k <= lv ? 'got' : ''} ${k === lv ? 'cur' : ''}">${avatarSVG(k, k <= lv ? ava.color : '#3a4a5c', 'ok', 40)}<span>${l.name}</span></div>`).join('');
+  }
+}
+function avaFloat(txt) {
+  const el = document.createElement('div');
+  el.className = 'ava-float'; el.textContent = txt;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+function avaLevelUp(lv) {
+  if (navigator.vibrate) navigator.vibrate([20, 60, 30]);
+  const ov = document.createElement('div');
+  ov.className = 'ava-lvup';
+  const bits = Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2, d = 90 + Math.random() * 70;
+    return `<i style="--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;background:${AVA_COLORS[i % AVA_COLORS.length]}"></i>`;
+  }).join('');
+  ov.innerHTML = `<div class="lv-box"><div class="lv-burst">${bits}</div>${avatarSVG(lv, ava.color, 'ok', 150)}
+    <b>Niveau ${lv + 1} !</b><span>Ton avatar devient « ${AVA_LEVELS[lv].name} »</span></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', () => ov.remove());
+  setTimeout(() => ov.classList.add('out'), 2600);
+  setTimeout(() => ov.remove(), 3000);
+}
+document.getElementById('ava-card').addEventListener('click', () => {
+  document.getElementById('ava-sheet').classList.add('open');
+  document.getElementById('ava-name-in').value = ava.name || '';
+  renderAvatar();
+});
+document.getElementById('ava-close').addEventListener('click', () => document.getElementById('ava-sheet').classList.remove('open'));
+document.getElementById('ava-sheet').addEventListener('click', (e) => { if (e.target.id === 'ava-sheet') e.currentTarget.classList.remove('open'); });
+document.getElementById('ava-name-in').addEventListener('input', (e) => { ava.name = e.target.value.trim(); avaSave(ava); renderAvatar(); });
+document.getElementById('ava-colors').addEventListener('click', (e) => {
+  const c = e.target.dataset && e.target.dataset.c; if (!c) return;
+  ava.color = c; avaSave(ava); renderAvatar();
+});
+document.getElementById('ava-big').addEventListener('click', () => {
+  const s = document.querySelector('#ava-big .ava-svg'); if (!s) return;
+  s.classList.remove('poke'); void s.getBoundingClientRect(); s.classList.add('poke');
+  if (navigator.vibrate) navigator.vibrate(8);
+});
+renderAvatar();
+if (ava.lastDecay && ava.decayShown !== dayStr(new Date())) {
+  const d = ava.lastDecay;
+  ava.decayShown = dayStr(new Date()); avaSave(ava);
+  setTimeout(() => toast(`😴 ${d.missed} jour${d.missed > 1 ? 's' : ''} sans réviser : ton avatar a perdu ${d.lost} XP${d.down ? ' et a baissé de niveau' : ''}. Lis une page pour le réveiller !`, 5000), 1500);
 }
 
 /* ---------------- Historique ---------------- */

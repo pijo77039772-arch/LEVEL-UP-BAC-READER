@@ -1,7 +1,7 @@
 /* LEVEL UP BAC – Lecteur : fonctionnement hors connexion.
    Garde en cache l'application et ses bibliothèques pour qu'elle
    s'ouvre même sans internet (les livres, eux, sont dans le téléphone). */
-const CACHE = 'lub-reader-v2';
+const CACHE = 'lub-reader-v3';
 const CORE = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE && k !== 'lub-state').map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -78,4 +78,43 @@ self.addEventListener('fetch', (event) => {
       }
     })());
   }
+});
+
+
+/* ---- Rappels de révision ----
+   Le téléphone réveille l'application de temps en temps. Le soir (18 h – 22 h),
+   si aucune révision n'est notée aujourd'hui, on envoie un rappel (une fois par jour). */
+const MSGS = [
+  ["Ta flamme va s'éteindre 🔥", "Tu n'as pas encore révisé aujourd'hui. 10 minutes suffisent !"],
+  ['Petit rappel LEVEL UP BAC 📚', "Une page aujourd'hui, une mention demain. On s'y met ?"],
+  ['Le Bac approche ⏳', "Tu n'as pas ouvert ton livre aujourd'hui. Juste un exercice ?"],
+];
+async function maybeRemind() {
+  const c = await caches.open('lub-state');
+  const res = await c.match('/__lub_state');
+  if (!res) return;
+  const st = await res.json();
+  if (!st.on) return;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const h = now.getHours();
+  if (h < 18 || h > 22) return;
+  if ((st.days || []).includes(today)) return;
+  const sent = await c.match('/__lub_sent');
+  if (sent && (await sent.text()) === today) return;
+  const m = MSGS[now.getDate() % MSGS.length];
+  const body = st.streak > 1 ? `${m[1]} (série de ${st.streak} jours en jeu)` : m[1];
+  await self.registration.showNotification(m[0], { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'lub-rappel', renotify: true });
+  await c.put('/__lub_sent', new Response(today));
+}
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'lub-rappel') event.waitUntil(maybeRemind());
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of all) { if ('focus' in w) return w.focus(); }
+    return self.clients.openWindow('./');
+  })());
 });
