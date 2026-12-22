@@ -1,0 +1,17 @@
+{
+  "name": "LEVEL UP BAC – Lecteur",
+  "short_name": "LEVEL UP BAC",
+  "description": "Lis tes ebooks LEVEL UP BAC, ouvre leurs vidéos d'un simple toucher et scanne n'importe quel QR code.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1A2C",
+  "theme_color": "#0B1A2C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
