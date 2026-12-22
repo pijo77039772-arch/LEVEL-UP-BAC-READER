@@ -975,6 +975,23 @@
   .art-tools div:nth-child(2) { animation-delay: .3s; } .art-tools div:nth-child(3) { animation-delay: .6s; } .art-tools span { font-size: 30px; }
 
   .ava-panel .ava-x, .lub-panel .ava-x { position: sticky; top: 0; float: right; z-index: 6; margin: -6px -6px 0 0; background: rgba(15,34,54,.92); border: 1px solid rgba(255,255,255,.12); }
+
+  #viewer.rd-nocturne .page-wrap canvas { filter: sepia(.35) brightness(.92); }
+  #viewer.rd-nocturne .page-wrap::after { content: ''; position: absolute; inset: 0; background: rgba(255, 176, 40, .28); mix-blend-mode: multiply; pointer-events: none; z-index: 1; border-radius: inherit; }
+  #focus-pill { touch-action: none; cursor: grab; user-select: none; }
+  #focus-pill.moved { transform: none !important; }
+  #focus-pill.drag { cursor: grabbing; box-shadow: 0 14px 30px rgba(0,0,0,.55); }
+  .art-page2 { position: relative; width: 230px; height: 160px; background: #F3EEE3; border-radius: 12px; padding: 14px 16px; box-sizing: border-box; text-align: left; overflow: hidden; }
+  .art-page2 > i { display: block; height: 6px; border-radius: 3px; background: #d8cfbd; margin-bottom: 7px; }
+  .ap-tag { display: inline-block; background: #2E8B57; color: #fff; font: 800 9px var(--ui); padding: 3px 8px; border-radius: 8px; }
+  .ap-title { font: 900 13px var(--ui); color: #1b3a5c; margin: 5px 0 8px; letter-spacing: .5px; }
+  .ap-band { height: 11px; border-radius: 6px; background: #3a9a5c; margin: 4px 0 8px; width: 100%; }
+  .ap-qr { position: absolute !important; right: 16px; top: 14px; width: 54px; height: 54px; }
+  .ap-qr-img { position: absolute; inset: 0; background: #fff; padding: 4px; border-radius: 4px; box-sizing: border-box; }
+  .ap-qr-img svg { width: 100%; height: 100%; fill: #111; display: block; }
+  .ap-cap { position: absolute; right: 10px; top: 72px; width: 66px; text-align: center; font: 700 6.5px var(--ui); color: #E8792B; }
+  .ap-tap { position: absolute; right: 37px; top: 35px; width: 14px; height: 14px; border-radius: 50%; background: rgba(35,160,106,.45); animation: apTap 2.2s ease-out infinite; }
+  @keyframes apTap { 0%, 40% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } 100% { transform: scale(3.4); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -1051,9 +1068,8 @@
     <button class="logo-btn" id="home-btn" title="Accueil"><span class="ico" data-i="home"></span></button>
     <div id="book-head"><span id="book-title">Livre</span><span class="pageinfo" id="pageinfo">Page 1 / 1</span></div>
     <div class="topbar-right">
-      <button class="icon-btn" id="search-btn" title="Chercher dans le livre"><span class="ico" data-i="search"></span></button>
       <button class="icon-btn" id="cam-btn" title="Scanner un QR code avec l'appareil photo"><span class="ico" data-i="scan"></span></button>
-      <button class="icon-btn" id="tools-btn" title="Outils : focus, lecture du soir, aide"><span class="ico" data-i="more"></span></button>
+      <button class="icon-btn" id="tools-btn" title="Outils : focus, éclairage nocturne, aide"><span class="ico" data-i="more"></span></button>
       <button class="icon-btn" id="wa-btn" title="Poser une question à l'équipe sur WhatsApp" style="display:none"><span class="ico" data-i="chat"></span></button>
       <button class="icon-btn" id="fullscreen-btn" title="Plein écran" style="display:none"><span class="ico" data-i="max"></span></button>
     </div>
@@ -1148,7 +1164,7 @@
     <section><div class="onb-art" id="onb-art2"></div><h3>Touche les QR codes</h3><p>Dans ton livre, chaque QR code a 4 coins verts qui clignotent. Touche-le : la vidéo d'explication s'ouvre directement. Pas besoin d'un deuxième téléphone !</p></section>
     <section><div class="onb-art" id="onb-art3"></div><h3>Fais grandir ton avatar</h3><p>Crée ton personnage. Chaque minute de lecture lui donne de l'XP : il évolue, débloque tenues, fonds et accessoires jusqu'à « Légende du BAC ». Mais s'il ne révise pas, il s'endort et perd des points !</p></section>
     <section><div class="onb-art" id="onb-art4"></div><h3>Ne rate aucune échéance</h3><p>Le compte à rebours du Bac est sur l'accueil. Ajoute aussi tes devoirs et interros : on te le rappelle la veille, et « Réviser » ouvre le bon livre.</p></section>
-    <section><div class="onb-art" id="onb-art5"></div><h3>Révise comme un pro</h3><p>Dans un livre : 🔍 cherche un mot (ex. « barycentre »), et ⋯ ouvre le mode focus (minuteur + bonus d'XP) et la lecture du soir pour reposer tes yeux.</p></section>
+    <section><div class="onb-art" id="onb-art5"></div><h3>Révise comme un pro</h3><p>Dans un livre, touche ⋯ : le mode focus lance un minuteur (tu peux le déplacer où tu veux) avec un bonus d'XP à la fin, et l'éclairage nocturne repose tes yeux le soir.</p></section>
   </div>
   <div class="onb-dots" id="onb-dots"><span class="on"></span><span></span><span></span><span></span><span></span></div>
   <button class="onb-next" id="onb-next">Suivant</button>
@@ -1197,17 +1213,11 @@
   <div class="set-sec">Mode focus</div>
   <p class="set-help">Un minuteur pour réviser sans distraction. Si tu quittes l'appli, la session est perdue. À la fin : bonus d'XP !</p>
   <div class="set-btns three"><button data-focus="15">15 min<small>+10 XP</small></button><button data-focus="25">25 min<small>+20 XP</small></button><button data-focus="45">45 min<small>+40 XP</small></button></div>
-  <div class="set-sec">Lecture du soir</div>
-  <div class="set-btns three" id="rd-modes"><button data-rd="normal">Normal</button><button data-rd="sepia">Sépia</button><button data-rd="nuit">Nuit</button></div>
+  <div class="set-sec">Éclairage</div>
+  <p class="set-help">L'éclairage nocturne rend les pages plus chaudes et moins lumineuses pour lire le soir sans fatiguer tes yeux.</p>
+  <div class="set-btns" id="rd-modes"><button data-rd="normal"><span class="ico" data-i="sun"></span>Normal</button><button data-rd="nocturne"><span class="ico" data-i="moon"></span>Éclairage nocturne</button></div>
   <div class="set-sec">Autres</div>
   <div class="set-btns"><button id="tl-wa"><span class="ico" data-i="chat"></span>Aide WhatsApp</button><button id="tl-full"><span class="ico" data-i="max"></span>Plein écran</button></div>
-</div></div>
-<div class="lub-sheet" id="search-sheet"><div class="lub-panel">
-  <button class="ava-x" data-close>✕</button><h3>Chercher dans le livre</h3>
-  <form id="search-form" class="search-row"><input type="search" id="search-in" placeholder="Ex. : barycentre, passive voice…" autocomplete="off"><button type="submit"><span class="ico" data-i="search"></span></button></form>
-  <p class="f-err" id="search-err" aria-live="polite"></p>
-  <div id="search-status" class="set-help"></div>
-  <div id="search-res"></div>
 </div></div>
 <div id="focus-pill"><span class="ico" data-i="timer"></span><b id="focus-time">25:00</b><span id="focus-msg">Focus</span><button id="focus-stop" title="Arrêter">✕</button></div>
 <div id="lub-toast"></div>
@@ -2113,6 +2123,7 @@ window.ICONS = {
   search: SVG('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
   more: SVG('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
   timer: SVG('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'),
+  sun: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: SVG('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   gear: SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   cal: SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),
@@ -3339,14 +3350,15 @@ renderWeek();
 
 /* ================= Outils : focus, lecture du soir ================= */
 document.getElementById('tools-btn').addEventListener('click', () => {
-  const rd = localStorage.getItem('lub-read-mode') || 'normal';
+  let rd = localStorage.getItem('lub-read-mode') || 'normal'; if (rd !== 'normal') rd = 'nocturne';
   document.querySelectorAll('#rd-modes button').forEach((b) => b.classList.toggle('on', b.dataset.rd === rd));
   openSheet('tools-sheet');
 });
 document.getElementById('tl-wa').addEventListener('click', () => { closeSheet('tools-sheet'); document.getElementById('wa-btn').click(); });
 document.getElementById('tl-full').addEventListener('click', () => { closeSheet('tools-sheet'); document.getElementById('fullscreen-btn').click(); });
 function applyReadMode(m) {
-  viewer.classList.remove('rd-sepia', 'rd-nuit'); if (m !== 'normal') viewer.classList.add('rd-' + m);
+  if (m !== 'normal' && m !== 'nocturne') m = (m === 'sepia' || m === 'nuit') ? 'nocturne' : 'normal';
+  viewer.classList.remove('rd-sepia', 'rd-nuit', 'rd-nocturne'); if (m !== 'normal') viewer.classList.add('rd-' + m);
   localStorage.setItem('lub-read-mode', m);
 }
 applyReadMode(localStorage.getItem('lub-read-mode') || 'normal');
@@ -3386,6 +3398,30 @@ function focusDone() {
   setTimeout(() => ov.classList.add('out'), 2600); setTimeout(() => ov.remove(), 3000);
   gainXP(bonus, 'focus' + Date.now()); avaTrophy('focus1');
 }
+/* La pastille du minuteur se déplace : on la fait glisser où on veut (position retenue). */
+(function dragFocus() {
+  const pill = document.getElementById('focus-pill');
+  const place = (x, y) => {
+    const w = pill.offsetWidth, h = pill.offsetHeight;
+    x = Math.max(6, Math.min(window.innerWidth - w - 6, x)); y = Math.max(6, Math.min(window.innerHeight - h - 6, y));
+    pill.style.left = x + 'px'; pill.style.top = y + 'px'; pill.classList.add('moved');
+    return [x, y];
+  };
+  try { const p = JSON.parse(localStorage.getItem('lub-focus-pos') || 'null'); if (p) requestAnimationFrame(() => place(p[0], p[1])); } catch (e) {}
+  let start = null;
+  pill.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#focus-stop')) return;
+    const r = pill.getBoundingClientRect();
+    start = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+    pill.setPointerCapture(e.pointerId); pill.classList.add('drag');
+  });
+  pill.addEventListener('pointermove', (e) => { if (start && e.pointerId === start.id) place(e.clientX - start.dx, e.clientY - start.dy); });
+  const end = (e) => {
+    if (!start || e.pointerId !== start.id) return; start = null; pill.classList.remove('drag');
+    const r = pill.getBoundingClientRect(); try { localStorage.setItem('lub-focus-pos', JSON.stringify([r.left, r.top])); } catch (err) {}
+  };
+  pill.addEventListener('pointerup', end); pill.addEventListener('pointercancel', end);
+})();
 document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => startFocus(+b.dataset.focus)));
 document.getElementById('focus-stop').addEventListener('click', () => { if (confirm('Arrêter la session ? Tu ne gagneras pas le bonus.')) stopFocus('Session arrêtée.'); });
 document.addEventListener('visibilitychange', () => {
@@ -3395,69 +3431,22 @@ document.addEventListener('visibilitychange', () => {
   else focus.hiddenAt = null;
 });
 
-/* ================= Recherche dans le livre ================= */
-function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-let searchRun = 0;
-document.getElementById('search-btn').addEventListener('click', () => {
-  openSheet('search-sheet'); setTimeout(() => document.getElementById('search-in').focus(), 200);
-});
-document.getElementById('search-in').addEventListener('input', () => { document.getElementById('search-err').textContent = ''; });
-document.getElementById('search-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const q = document.getElementById('search-in').value.trim();
-  if (q.length < 2) { document.getElementById('search-err').textContent = 'Tape au moins 2 lettres.'; return; }
-  const doc = docs.find((d) => d.id === activeDocId); if (!doc) return;
-  const run = ++searchRun, nq = norm(q), res = document.getElementById('search-res'), st = document.getElementById('search-status');
-  res.innerHTML = ''; doc.textCache = doc.textCache || {}; let found = 0;
-  for (let p = 1; p <= doc.numPages && run === searchRun; p++) {
-    if (p % 5 === 1) st.textContent = `Recherche… page ${p} / ${doc.numPages}`;
-    if (!doc.textCache[p]) { try { const pg = await getPageProxy(doc, p); doc.textCache[p] = (await pg.getTextContent()).items; } catch (err) { doc.textCache[p] = []; } }
-    const items = doc.textCache[p], full = items.map((it) => it.str).join(' '), nf = norm(full);
-    const idx = nf.indexOf(nq); if (idx < 0) continue;
-    found++;
-    const a = Math.max(0, idx - 40), snip = full.slice(a, idx + q.length + 50);
-    const i0 = idx - a;
-    res.insertAdjacentHTML('beforeend', `<button class="sr" data-p="${p}"><b>Page ${p}</b><span>${a ? '…' : ''}${escapeHtml(snip.slice(0, i0))}<mark>${escapeHtml(snip.slice(i0, i0 + q.length))}</mark>${escapeHtml(snip.slice(i0 + q.length))}…</span></button>`);
-    if (found >= 80) break;
-  }
-  if (run !== searchRun) return;
-  st.textContent = found ? `${found} page${found > 1 ? 's' : ''} trouvée${found > 1 ? 's' : ''}` : `Aucun résultat pour « ${q} ».`;
-});
-document.getElementById('search-res').addEventListener('click', async (e) => {
-  const b = e.target.closest('.sr'); if (!b) return;
-  const p = +b.dataset.p, doc = docs.find((d) => d.id === activeDocId); if (!doc) return;
-  closeSheet('search-sheet');
-  const wrap = doc.container.querySelector(`.page-wrap[data-page-num="${p}"]`); if (!wrap) return;
-  viewer.scrollTop = wrap.offsetTop - 20;
-  document.querySelectorAll('.search-hl').forEach((n) => n.remove());
-  const nq = norm(document.getElementById('search-in').value.trim());
-  try {
-    const pg = await getPageProxy(doc, p), vp = pg.getViewport({ scale: 1 });
-    (doc.textCache[p] || []).forEach((it) => {
-      if (!norm(it.str).includes(nq)) return;
-      const [, , , , x, y] = it.transform, w = it.width, h = it.height || Math.abs(it.transform[3]);
-      const r = vp.convertToViewportRectangle([x, y - h * .2, x + w, y + h]);
-      const L = Math.min(r[0], r[2]) / vp.width, T = Math.min(r[1], r[3]) / vp.height, W = Math.abs(r[2] - r[0]) / vp.width, H = Math.abs(r[3] - r[1]) / vp.height;
-      const hl = document.createElement('div'); hl.className = 'search-hl';
-      Object.assign(hl.style, { left: L * 100 + '%', top: T * 100 + '%', width: W * 100 + '%', height: H * 100 + '%' });
-      wrap.appendChild(hl);
-    });
-  } catch (err) {}
-  setTimeout(() => document.querySelectorAll('.search-hl').forEach((n) => n.classList.add('fade')), 6000);
-});
-
 /* ---------------- Guide de démarrage (première ouverture) ---------------- */
 (function onboarding() {
   const ov = document.getElementById('onb'), track = document.getElementById('onb-track');
   const dots = [...document.querySelectorAll('#onb-dots span')], next = document.getElementById('onb-next');
   let i = 0;
   document.getElementById('onb-art1').innerHTML = `<div class="art-book"><div class="art-cover">LEVEL UP<br><b>BAC</b></div><div class="art-pdf">PDF</div></div>`;
-  document.getElementById('onb-art2').innerHTML = `<div class="art-page"><i></i><i style="width:55%"></i><i style="width:65%"></i><i style="width:40%"></i>
-    <div class="art-qr qr-auto" style="position:absolute"><i class="qc tl"></i><i class="qc tr"></i><i class="qc bl"></i><i class="qc br"></i><svg viewBox="0 0 21 21" shape-rendering="crispEdges">${(() => { let s = ''; for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); const on = f ? ((x % 20 === 0 || y % 20 === 0 || x === 6 || y === 6 || x === 14 || y === 14) || ((x % 14 >= 2 && x % 14 <= 4) && (y % 14 >= 2 && y % 14 <= 4))) : ((x * 7 + y * 13 + x * y) % 3 === 0); if (on) s += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } return s; })()}</svg></div></div>`;
+  document.getElementById('onb-art2').innerHTML = `<div class="art-page2">
+    <div class="ap-tag">1.2</div><div class="ap-title">LE PASSÉ</div>
+    <i style="width:62%"></i><i style="width:48%"></i><div class="ap-band"></div><i style="width:80%"></i><i style="width:70%"></i><i style="width:76%"></i><i style="width:55%"></i>
+    <div class="ap-qr qr-auto"><div class="ap-qr-img">${'<svg viewBox=\"0 0 25 25\" shape-rendering=\"crispEdges\"><path d=\"M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM1 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM24 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z\"/></svg>'}</div><i class="qc tl"></i><i class="qc tr"></i><i class="qc bl"></i><i class="qc br"></i></div>
+    <div class="ap-cap">Scanne pour approfondir</div>
+    <div class="ap-tap"></div></div>`;
   const lk = (ava && ava.look) || {};
   document.getElementById('onb-art3').innerHTML = `<div class="art-evo">${avatarSVG(0, ava.color, 'ok', 70, lk)}<span>›</span>${avatarSVG(3, ava.color, 'ok', 84, lk)}<span>›</span>${avatarSVG(6, ava.color, 'ok', 100, lk)}</div>`;
   document.getElementById('onb-art4').innerHTML = `<div class="art-dl"><div class="bac-l"><span class="bac-j">J-${Math.max(0, daysUntil(bacDate()))}</span><span class="bac-t">avant le Bac</span></div><div class="bac-bar"><i style="width:55%"></i></div><div class="art-dl-i">⚡ Interro · Physique-Chimie <b>demain</b></div><div class="art-dl-i">📝 Devoir · Maths <b>dans 5 jours</b></div></div>`;
-  document.getElementById('onb-art5').innerHTML = `<div class="art-tools"><div><span>🔍</span>Recherche</div><div><span>⏱️</span>Focus</div><div><span>🌙</span>Soir</div></div>`;
+  document.getElementById('onb-art5').innerHTML = `<div class="art-tools"><div><span>⏱️</span>Focus</div><div><span>🌙</span>Nocturne</div></div>`;
   const LAST = 4;
   function go(n) {
     i = Math.max(0, Math.min(LAST, n));
