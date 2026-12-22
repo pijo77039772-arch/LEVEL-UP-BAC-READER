@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="icon-192.png?v=4">
+<link rel="icon" type="image/png" href="icon-192.png?v=6">
 <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin>
 <style>
   :root {
@@ -820,17 +820,18 @@
   @keyframes troIn { from { transform: translate(-50%, -60px); opacity: 0; } }
 
   /* ---- Animation d'ouverture ---- */
-  #splash { position: fixed; inset: 0; z-index: 200; background: radial-gradient(circle at 50% 45%, #15304f 0%, #0B1A2C 70%); overflow: hidden;
+  #splash { position: fixed; inset: 0; z-index: 200; background: #0B1A2C; overflow: hidden;
     animation: spOut .35s ease 2.6s forwards; }
   #splash.fade { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
   @keyframes spOut { to { opacity: 0; visibility: hidden; } }
   .sp-glow { position: absolute; left: 50%; top: 45%; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%;
     background: radial-gradient(circle, rgba(244,197,66,.25), rgba(244,197,66,0) 65%); opacity: 0; animation: spGlow 1.2s ease .35s forwards; }
   @keyframes spGlow { 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: .55; transform: scale(1); } }
-  .sp-arrow { position: absolute; left: 50%; top: 45%; width: 34px; height: 68px; margin: -34px 0 0 -17px; opacity: 0;
+  .sp-arrow { position: absolute; left: 50%; top: 50%; width: 48px; height: 96px; margin: -48px 0 0 -24px; opacity: 1;
     animation: spArrow .95s cubic-bezier(.2,.8,.3,1) forwards; filter: drop-shadow(0 0 12px rgba(244,197,66,.8)); }
-  @keyframes spArrow { 0% { transform: translateY(220px) scaleY(1.4); opacity: 0; } 45% { transform: translateY(-10px) scaleY(1); opacity: 1; }
-    60% { transform: translateY(0) scale(1.1); opacity: 1; } 100% { transform: translateY(-30px) scale(.3); opacity: 0; } }
+  /* La flèche part du centre, là où Android affiche l'icône (la flèche) au lancement : transition invisible. */
+  @keyframes spArrow { 0% { transform: translateY(0) scale(1); opacity: 1; } 30% { transform: translateY(12px) scale(1, .85); opacity: 1; }
+    55% { transform: translateY(-26px) scale(1.12); opacity: 1; } 100% { transform: translateY(-46px) scale(.3); opacity: 0; } }
   .sp-ring { position: absolute; left: 50%; top: 45%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid #F4C542; opacity: 0;
     animation: spRing .7s ease-out .5s forwards; }
   @keyframes spRing { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(5); opacity: 0; } }
@@ -854,6 +855,26 @@
   #splash.fly .sp-card { transition: transform .5s cubic-bezier(.6,0,.2,1), border-radius .5s; }
   #splash.fly .sp-tag, #splash.fly .sp-glow { opacity: 0 !important; transition: opacity .2s; animation: none; }
   @media (prefers-reduced-motion: reduce) { #splash { animation: spOut .2s ease .4s forwards; } }
+
+  /* ---- v6 : repère QR discret (coins) + main qui pointe, à l'échelle du QR ---- */
+  .qr-auto { border: 0 !important; background: transparent !important; container-type: size; overflow: visible; }
+  .qr-auto::after { display: none !important; }
+  .qr-auto .qc { position: absolute; width: 24cqw; height: 24cqh; border: max(1.5px, 3.2cqw) solid #23a06a; pointer-events: none;
+    animation: qcPulse 2.4s ease-in-out infinite; }
+  .qr-auto .qc.tl { left: -4cqw; top: -4cqh; border-right: 0; border-bottom: 0; border-top-left-radius: 9cqw; --dx: -1; --dy: -1; }
+  .qr-auto .qc.tr { right: -4cqw; top: -4cqh; border-left: 0; border-bottom: 0; border-top-right-radius: 9cqw; --dx: 1; --dy: -1; }
+  .qr-auto .qc.bl { left: -4cqw; bottom: -4cqh; border-right: 0; border-top: 0; border-bottom-left-radius: 9cqw; --dx: -1; --dy: 1; }
+  .qr-auto .qc.br { right: -4cqw; bottom: -4cqh; border-left: 0; border-top: 0; border-bottom-right-radius: 9cqw; --dx: 1; --dy: 1; }
+  @keyframes qcPulse { 0%, 100% { transform: translate(0, 0); opacity: .95; } 50% { transform: translate(calc(var(--dx) * 3cqw), calc(var(--dy) * 3cqh)); opacity: .6; } }
+  .qr-auto.tapped .qc { animation: qcTap .45s ease-out; }
+  @keyframes qcTap { 0% { transform: translate(calc(var(--dx) * -6cqw), calc(var(--dy) * -6cqh)); border-color: #F4C542; } 100% { transform: none; } }
+  .qr-auto .qr-hand { position: absolute; left: -46cqw; top: 58cqh; right: auto; bottom: auto; width: 52cqw; height: 52cqw; pointer-events: none;
+    transform-origin: 30% 10%; animation: handSwing 1.5s ease-in-out infinite; filter: drop-shadow(0 1px 3px rgba(0,0,0,.4)); z-index: 3; }
+  .qr-auto.hand-r .qr-hand { left: auto; right: -46cqw; animation-name: handSwingR; }
+  .qr-auto .qr-hand svg { width: 100%; height: 100%; fill: #1b3a5c; stroke: #fff; stroke-width: 1.3; }
+  @keyframes handSwing { 0%, 100% { transform: rotate(38deg) translate(0, 0); } 50% { transform: rotate(28deg) translate(10cqw, -12cqh); } }
+  @keyframes handSwingR { 0%, 100% { transform: scaleX(-1) rotate(38deg) translate(0, 0); } 50% { transform: scaleX(-1) rotate(28deg) translate(10cqw, -12cqh); } }
+  .qr-auto .qr-tag { display: none !important; }
 </style>
 </head>
 <body>
@@ -2407,17 +2428,20 @@ function addAutoHotspot(wrap, c, doc, num) {
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     addHistory({ t: c.url, s: 'livre', b: doc.name, p: num });
-    try { localStorage.setItem('lub-qr-hints', '3'); } catch (e2) {}
-    document.querySelectorAll('.qr-tag, .qr-hand').forEach((n) => n.remove());
+    let taps = 0; try { taps = parseInt(localStorage.getItem('lub-qr-taps') || '0', 10) + 1; localStorage.setItem('lub-qr-taps', String(taps)); } catch (e2) {}
+    el.querySelectorAll('.qr-hand').forEach((n) => n.remove());
+    if (taps >= 3) document.querySelectorAll('.qr-hand').forEach((n) => n.remove());
     if (/^https?:\/\//i.test(c.url)) launchVideo(el, c.url);
     else showQrSheet(c.url, 'livre');
   });
-  // Les 3 premiers QR codes vus : une main animée et « Touche-moi ».
-  let shown = 0; try { shown = parseInt(localStorage.getItem('lub-qr-hints') || '0', 10); } catch (e) {}
-  if (shown < 3) {
-    try { localStorage.setItem('lub-qr-hints', String(shown + 1)); } catch (e) {}
-    if (c.x + c.w > 0.75) el.classList.add('side-r'); else if (c.x < 0.25) el.classList.add('side-l');
-    el.insertAdjacentHTML('beforeend', '<span class="qr-tag">Touche-moi ▶</span><span class="qr-hand"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l.5-.1a1.5 1.5 0 0 1 2.5 1.1v.2a1.5 1.5 0 0 1 2.5 1.1v.3a1.5 1.5 0 0 1 2.5 1.1V17a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.6 16.6a1.6 1.6 0 0 1 2.3-2.2L9 16z"/></svg></span>');
+  // Repère discret : 4 coins verts qui suivent la taille du QR code (quel que soit le zoom).
+  el.insertAdjacentHTML('beforeend', '<i class="qc tl"></i><i class="qc tr"></i><i class="qc bl"></i><i class="qc br"></i>');
+  // Tant que l'élève n'a pas encore touché 3 QR codes : une main qui se balance
+  // et pointe le QR code (une seule par page, sur le premier QR code).
+  let taps = 0; try { taps = parseInt(localStorage.getItem('lub-qr-taps') || '0', 10); } catch (e) {}
+  if (taps < 3 && !wrap.querySelector('.qr-hand')) {
+    if (c.x < 0.18) el.classList.add('hand-r');
+    el.insertAdjacentHTML('beforeend', '<span class="qr-hand"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l.5-.1a1.5 1.5 0 0 1 2.5 1.1v.2a1.5 1.5 0 0 1 2.5 1.1v.3a1.5 1.5 0 0 1 2.5 1.1V17a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.6 16.6a1.6 1.6 0 0 1 2.3-2.2L9 16z"/></svg></span>');
   }
   wrap.appendChild(el);
 }

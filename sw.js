@@ -1,7 +1,7 @@
 /* LEVEL UP BAC – Lecteur : fonctionnement hors connexion.
    Garde en cache l'application et ses bibliothèques pour qu'elle
    s'ouvre même sans internet (les livres, eux, sont dans le téléphone). */
-const CACHE = 'lub-reader-v4';
+const CACHE = 'lub-reader-v5';
 const CORE = [
   './',
   './index.html',
