@@ -2800,6 +2800,7 @@ const AVA_LEVELS = [
 const AVA_COLORS = ['#23a06a', '#2f7de1', '#e8792b', '#8b5cf6', '#e0457b', '#14b8c4'];
 function avaLoad() {
   let s; try { s = JSON.parse(localStorage.getItem(AVA_KEY) || 'null'); } catch (e) {}
+  if (s && s.look && s.look.hair === 'foulard') s.look.hair = 'casque';
   if (s && !s.look) s.look = { skin: '#C68A5A', hair: 'court', hairColor: '#1E1712', glasses: false };
   return s || { look: { skin: '#C68A5A', hair: 'court', hairColor: '#1E1712', glasses: false }, xp: 0, name: '', color: AVA_COLORS[0], last: null, today: null, todayXp: 0, seen: [], energy: 100, lost: 0 };
 }
@@ -2873,7 +2874,7 @@ setInterval(() => {
    L'élève choisit peau, cheveux, couleur du haut et lunettes ;
    chaque niveau ajoute un élément (cadre, médaille, casque, toge, aura…). */
 const AVA_SKINS = ['#F2C9A0', '#E0A877', '#C68A5A', '#9C6338', '#6E4223'];
-const AVA_HAIRS = ['court', 'long', 'afro', 'chignon', 'tresses', 'ras', 'locks', 'perles', 'foulard', 'couettes', 'casquette', 'bonnet'];
+const AVA_HAIRS = ['court', 'long', 'afro', 'chignon', 'tresses', 'ras', 'locks', 'perles', 'casque', 'couettes', 'casquette', 'bonnet'];
 // Fonds : débloqués par niveau. Accessoires : débloqués par trophée.
 const AVA_BGS = [
   { id: 'uni', n: 'Uni', lv: 0 }, { id: 'ciel', n: 'Ciel', lv: 1 }, { id: 'classe', n: 'Classe', lv: 2 },
@@ -2881,7 +2882,7 @@ const AVA_BGS = [
 ];
 const AVA_ACCS = [
   { id: 'aucun', n: 'Aucun', tr: null }, { id: 'boucles', n: 'Boucles', tr: 'first_video' }, { id: 'soleil', n: 'Lunettes soleil', tr: 'streak7' },
-  { id: 'casque', n: 'Casque audio', tr: 'vid10' }, { id: 'chaine', n: 'Chaîne dorée', tr: 'read600' }, { id: 'couronne', n: 'Couronne', tr: 'lvl7' },
+  { id: 'casque', n: 'Casque doré', tr: 'vid10' }, { id: 'chaine', n: 'Chaîne dorée', tr: 'read600' }, { id: 'couronne', n: 'Couronne', tr: 'lvl7' },
 ];
 const AVA_HAIR_COLORS = ['#1E1712', '#4A2C1A', '#8A4B22', '#C2622D'];
 const AVA_FRAMES = ['#E9DDD2', '#E9DDD2', '#CD8B4E', '#B8C2CC', '#F4C542', '#F4C542', '#7FD8F2'];
@@ -2944,7 +2945,7 @@ function avatarSVG(lv, color, mood, size, lookIn, locked) {
   if (look.hair === 'tresses') g.push(`<path d="M37 50 Q36 27 60 27 Q84 27 83 50 Q74 36 60 36 Q46 36 37 50Z" fill="url(#${u}h)"/><path d="M48 30 L48 38 M56 28 L56 37 M64 28 L64 37 M72 30 L72 38" stroke="${shade(hc, .6)}" stroke-width="1.4"/>`);
   if (look.hair === 'locks' || look.hair === 'perles') g.push(`<path d="M37 50 Q36 26 60 26 Q84 26 83 50 Q76 36 60 35 Q44 36 37 50Z" fill="url(#${u}h)"/><path d="M46 30 Q44 40 42 44 M54 28 Q52 36 50 40 M66 28 Q68 36 70 40 M74 30 Q76 40 78 44" stroke="${shade(hc, .55)}" stroke-width="1.5" fill="none"/>`);
   if (look.hair === 'couettes') g.push(`<path d="M37 50 Q36 27 60 27 Q84 27 83 50 Q74 36 60 36 Q46 36 37 50Z" fill="url(#${u}h)"/><rect x="36" y="36" width="5" height="4" rx="2" fill="#E0457B"/><rect x="79" y="36" width="5" height="4" rx="2" fill="#E0457B"/>`);
-  if (look.hair === 'foulard') g.push(`<path d="M34 50 Q32 20 60 16 Q88 20 86 50 Q78 34 60 33 Q42 34 34 50Z" fill="${shade(top, 1.05)}"/><path d="M48 22 Q60 30 72 22 M42 32 Q60 40 78 32" stroke="${shade(top, .7)}" stroke-width="1.6" fill="none"/><circle cx="60" cy="14" r="8" fill="${shade(top, .9)}"/><circle cx="52" cy="12" r="5" fill="${shade(top, .8)}"/><circle cx="68" cy="12" r="5" fill="${shade(top, .8)}"/>`);
+  if (look.hair === 'casque') g.push(`<path d="M37 50 Q36 26 60 26 Q86 26 83 50 Q80 38 66 36 Q52 40 40 40Z" fill="url(#${u}h)"/><path d="M33 54 Q32 16 60 16 Q88 16 87 54" fill="none" stroke="${shade(top, .55)}" stroke-width="5.5" stroke-linecap="round"/><path d="M33 54 Q32 16 60 16 Q88 16 87 54" fill="none" stroke="${shade(top, .9)}" stroke-width="2" stroke-linecap="round" opacity=".6"/><rect x="27" y="45" width="13" height="19" rx="6" fill="${shade(top, .75)}"/><rect x="80" y="45" width="13" height="19" rx="6" fill="${shade(top, .75)}"/><rect x="30" y="48" width="7" height="13" rx="3.5" fill="${shade(top, 1.15)}"/><rect x="83" y="48" width="7" height="13" rx="3.5" fill="${shade(top, 1.15)}"/>`);
   if (look.hair === 'casquette') g.push(`<path d="M38 48 Q38 40 46 38 Q60 34 74 38 Q82 40 82 48Z" fill="url(#${u}h)"/><path d="M36 44 Q36 22 60 22 Q84 22 84 44 Q60 36 36 44Z" fill="${shade(top, .95)}"/><path d="M60 40 Q86 38 98 44 Q86 48 66 46Z" fill="${shade(top, .7)}"/><circle cx="60" cy="23" r="2.2" fill="${shade(top, .6)}"/>`);
   if (look.hair === 'bonnet') g.push(`<path d="M35 46 Q34 18 60 16 Q86 18 85 46Z" fill="${shade(top, 1.0)}"/><rect x="33" y="40" width="54" height="9" rx="4.5" fill="${shade(top, .72)}"/><circle cx="60" cy="14" r="6" fill="#fff"/><path d="M44 22 v18 M52 19 v21 M60 18 v22 M68 19 v21 M76 22 v18" stroke="${shade(top, .8)}" stroke-width="1.2"/>`);
   if (look.hair === 'ras') g.push(`<path d="M38 46 Q38 28 60 28 Q82 28 82 46 Q74 36 60 35 Q46 36 38 46Z" fill="${hc}" opacity=".55"/>`);
@@ -2967,17 +2968,18 @@ function avatarSVG(lv, color, mood, size, lookIn, locked) {
   g.push(`<ellipse cx="45" cy="62" rx="4" ry="2.4" fill="#E8836B" opacity=".28"/><ellipse cx="75" cy="62" rx="4" ry="2.4" fill="#E8836B" opacity=".28"/>`);
   if (look.glasses) g.push(`<g fill="none" stroke="#3a2418" stroke-width="2"><circle cx="51" cy="54" r="7"/><circle cx="69" cy="54" r="7"/><path d="M58 54 h4"/></g>`);
   // accessoires de niveau
-  if (lv >= 1 && (look.acc || '') !== 'casque') g.push(`<g transform="rotate(-35 86 46)"><rect x="80" y="43" width="16" height="4.4" rx="1" fill="#F4C542"/><path d="M96 43 l5 2.2 l-5 2.2z" fill="#E8C9A0"/><rect x="78" y="43" width="3" height="4.4" fill="#E0457B"/></g>`); // crayon sur l'oreille
+  const capShown = lv >= 5 && !['casquette', 'bonnet', 'casque'].includes(look.hair) && (look.acc || '') !== 'couronne' && (look.acc || '') !== 'casque';
+  if (lv >= 1 && !capShown && (look.acc || '') !== 'casque' && look.hair !== 'casque') g.push(`<g transform="rotate(-35 86 46)"><rect x="80" y="43" width="16" height="4.4" rx="1" fill="#F4C542"/><path d="M96 43 l5 2.2 l-5 2.2z" fill="#E8C9A0"/><rect x="78" y="43" width="3" height="4.4" fill="#E0457B"/></g>`); // crayon sur l'oreille
   if (lv >= 2 && !toga) g.push(`<path d="M40 84 L46 120 M80 84 L74 120" stroke="#1b3a5c" stroke-width="5" stroke-linecap="round"/>`); // sac à dos
   if (lv >= 3) g.push(`<path d="M54 86 L60 96 L66 86" fill="none" stroke="#E8792B" stroke-width="2.4"/><circle cx="60" cy="101" r="6" fill="#F4C542" stroke="#fff" stroke-width="1.5"/><text x="60" y="104" text-anchor="middle" font-size="7" font-weight="800" fill="#7a5a00" font-family="sans-serif">${lv + 1}</text>`);
   const acc = look.acc || 'aucun';
   if (acc === 'boucles') g.push(`<circle cx="37" cy="63" r="2.6" fill="#F4C542"/><circle cx="83" cy="63" r="2.6" fill="#F4C542"/>`);
   if (acc === 'soleil') g.push(`<g><path d="M42 49 h16 v6 q0 6 -8 6 q-8 0 -8 -6Z M62 49 h16 v6 q0 6 -8 6 q-8 0 -8 -6Z" fill="#111"/><path d="M58 51 h4 M38 50 h4 M78 50 h4" stroke="#111" stroke-width="2"/><path d="M45 51 l4 0" stroke="#fff" stroke-width="1.4" opacity=".6"/></g>`);
-  if (acc === 'casque') g.push(`<path d="M35 52 Q35 20 60 20 Q85 20 85 52" fill="none" stroke="#1b2a3a" stroke-width="4.5"/><rect x="30" y="46" width="10" height="16" rx="4" fill="#E8792B"/><rect x="80" y="46" width="10" height="16" rx="4" fill="#E8792B"/>`);
+  if (acc === 'casque') g.push(`<path d="M33 54 Q32 16 60 16 Q88 16 87 54" fill="none" stroke="#B8860B" stroke-width="5.5" stroke-linecap="round"/><path d="M33 54 Q32 16 60 16 Q88 16 87 54" fill="none" stroke="#FFE08A" stroke-width="2" stroke-linecap="round"/><rect x="27" y="45" width="13" height="19" rx="6" fill="#D4A017"/><rect x="80" y="45" width="13" height="19" rx="6" fill="#D4A017"/><rect x="30" y="48" width="7" height="13" rx="3.5" fill="#FFE08A"/><rect x="83" y="48" width="7" height="13" rx="3.5" fill="#FFE08A"/>`);
   if (acc === 'chaine') g.push(`<path d="M47 82 Q60 100 73 82" fill="none" stroke="#F4C542" stroke-width="2.6" stroke-dasharray="3 1.5"/><circle cx="60" cy="93" r="4" fill="#F4C542" stroke="#fff" stroke-width="1"/>`);
   if (lv === 4 && false) g.push(`<path d="M36 50 Q36 22 60 22 Q84 22 84 50" fill="none" stroke="#1b2a3a" stroke-width="4"/><rect x="31" y="46" width="9" height="15" rx="4" fill="#E8792B"/><rect x="80" y="46" width="9" height="15" rx="4" fill="#E8792B"/>`); // casque audio
   g.push(`</g>`);
-  if (lv >= 5 && !['casquette', 'bonnet', 'foulard'].includes(look.hair) && (look.acc || '') !== 'couronne' && (look.acc || '') !== 'casque') g.push(`<g class="ava-cap"><path d="M34 28 L60 16 L86 28 L60 40Z" fill="#1b2a3a"/><path d="M46 32 v8 q14 6 28 0 v-8" fill="#22344a"/><path d="M86 28 v12" stroke="#F4C542" stroke-width="2"/><circle cx="86" cy="42" r="2.4" fill="#F4C542"/></g>`); // toque de diplômé
+  if (lv >= 5 && !['casquette', 'bonnet', 'casque'].includes(look.hair) && (look.acc || '') !== 'couronne' && (look.acc || '') !== 'casque') g.push(`<g class="ava-cap"><path d="M34 28 L60 16 L86 28 L60 40Z" fill="#1b2a3a"/><path d="M46 32 v8 q14 6 28 0 v-8" fill="#22344a"/><path d="M86 28 v12" stroke="#F4C542" stroke-width="2"/><circle cx="86" cy="42" r="2.4" fill="#F4C542"/></g>`); // toque de diplômé
   if ((look.acc || '') === 'couronne') g.push(`<path d="M42 26 l6 -14 l12 10 l12 -10 l6 14z" fill="#F4C542" stroke="#fff" stroke-width="1.4"/><circle cx="48" cy="12" r="2.4" fill="#E0457B"/><circle cx="60" cy="20" r="2.4" fill="#2f7de1"/><circle cx="72" cy="12" r="2.4" fill="#23a06a"/>`);
   if (lv >= 6 && !sad) g.push(`<g class="ava-sparks" fill="#fff"><path d="M14 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z"/><path d="M104 22 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6z"/><path d="M108 88 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6z"/></g>`);
   if (sad) g.push(`<text x="92" y="22" font-size="12" fill="#9fb3c8" font-family="sans-serif" font-weight="700">z z</text>`);
