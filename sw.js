@@ -1,7 +1,7 @@
 /* LEVEL UP BAC – Lecteur : fonctionnement hors connexion.
    Garde en cache l'application et ses bibliothèques pour qu'elle
    s'ouvre même sans internet (les livres, eux, sont dans le téléphone). */
-const CACHE = 'lub-reader-v5';
+const CACHE = 'lub-reader-v7';
 const CORE = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const CORE = [
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
+  './notif-logo.png',
+  './notif-badge.png',
 ];
 const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -98,14 +100,31 @@ async function maybeRemind() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const h = now.getHours();
-  if (h < 18 || h > 22) return;
-  if ((st.days || []).includes(today)) return;
-  const sent = await c.match('/__lub_sent');
-  if (sent && (await sent.text()) === today) return;
-  const m = MSGS[now.getDate() % MSGS.length];
-  const body = st.streak > 1 ? `${m[1]} (série de ${st.streak} jours en jeu)` : m[1];
-  await self.registration.showNotification(m[0], { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'lub-rappel', renotify: true });
-  await c.put('/__lub_sent', new Response(today));
+  if (h < 17 || h > 22) return;
+  const sentRes = await c.match('/__lub_sent');
+  const sent = sentRes ? await sentRes.json().catch(() => ({})) : {};
+  const notify = async (key, title, body) => {
+    if (sent[key] === today) return false;
+    await self.registration.showNotification(title, { body, icon: 'notif-logo.png', badge: 'notif-badge.png', tag: key, renotify: true });
+    sent[key] = today; await c.put('/__lub_sent', new Response(JSON.stringify(sent)));
+    return true;
+  };
+  const days = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+  // 1) Devoirs / interros de demain (et du jour même s'il est encore tôt le soir).
+  for (const d of (st.deadlines || [])) {
+    const n = days(d.date);
+    if (n === 1) await notify('dl-' + d.id, `${d.type} de ${d.subj} demain 📚`, d.note ? `Révise : ${d.note}. Ouvre ton livre 15 minutes ce soir !` : 'Ouvre ton livre et révise 15 minutes ce soir !');
+  }
+  // 2) Paliers avant le Bac.
+  if (st.bac) {
+    const n = days(st.bac);
+    if ([100, 60, 30, 14, 7, 3, 1].includes(n)) await notify('bac-' + n, n === 1 ? 'Le Bac, c\'est demain ! 🍀' : `J-${n} avant le Bac ⏳`, n === 1 ? 'Repose-toi bien. Tu es prêt, on croit en toi !' : 'Chaque jour de révision compte. On ouvre un livre ?');
+  }
+  // 3) Pas encore révisé aujourd'hui (à partir de 18 h).
+  if (h >= 18 && !(st.days || []).includes(today)) {
+    const m = MSGS[now.getDate() % MSGS.length];
+    await notify('rappel', m[0], st.streak > 1 ? `${m[1]} (série de ${st.streak} jours en jeu)` : m[1]);
+  }
 }
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'lub-rappel') event.waitUntil(maybeRemind());
