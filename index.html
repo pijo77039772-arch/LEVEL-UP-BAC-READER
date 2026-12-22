@@ -874,7 +874,7 @@
   .qr-auto .qr-hand svg { width: 100%; height: 100%; fill: #1b3a5c; stroke: #fff; stroke-width: 1.3; }
   @keyframes handSwing { 0%, 100% { transform: rotate(38deg) translate(0, 0); } 50% { transform: rotate(28deg) translate(10cqw, -12cqh); } }
   @keyframes handSwingR { 0%, 100% { transform: scaleX(-1) rotate(38deg) translate(0, 0); } 50% { transform: scaleX(-1) rotate(28deg) translate(10cqw, -12cqh); } }
-  .qr-auto .qr-tag { display: none !important; }
+  .qr-auto .qr-tag, .qr-hand { display: none !important; }
 </style>
 </head>
 <body>
@@ -2436,13 +2436,6 @@ function addAutoHotspot(wrap, c, doc, num) {
   });
   // Repère discret : 4 coins verts qui suivent la taille du QR code (quel que soit le zoom).
   el.insertAdjacentHTML('beforeend', '<i class="qc tl"></i><i class="qc tr"></i><i class="qc bl"></i><i class="qc br"></i>');
-  // Tant que l'élève n'a pas encore touché 3 QR codes : une main qui se balance
-  // et pointe le QR code (une seule par page, sur le premier QR code).
-  let taps = 0; try { taps = parseInt(localStorage.getItem('lub-qr-taps') || '0', 10); } catch (e) {}
-  if (taps < 3 && !wrap.querySelector('.qr-hand')) {
-    if (c.x < 0.18) el.classList.add('hand-r');
-    el.insertAdjacentHTML('beforeend', '<span class="qr-hand"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l.5-.1a1.5 1.5 0 0 1 2.5 1.1v.2a1.5 1.5 0 0 1 2.5 1.1v.3a1.5 1.5 0 0 1 2.5 1.1V17a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.6 16.6a1.6 1.6 0 0 1 2.3-2.2L9 16z"/></svg></span>');
-  }
   wrap.appendChild(el);
 }
 
