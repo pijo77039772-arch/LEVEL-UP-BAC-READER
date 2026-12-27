@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVEL UP BAC – Le lecteur a déménagé</title>
+<link rel="canonical" href="https://levelupbac.github.io/">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1A2C">
+<link rel="icon" href="icon-192.png">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1A2C;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+  main{padding:32px 24px;max-width:420px}
+  img{width:96px;height:96px;border-radius:22px}
+  h1{font-size:24px;line-height:1.25;margin:24px 0 12px}
+  p{font-size:16px;line-height:1.5;margin:0 0 16px;color:#D5DEEA}
+  a.btn{display:block;margin:24px 0 20px;padding:16px;border-radius:14px;background:#F4C542;color:#0B1A2C;font-weight:700;font-size:17px;text-decoration:none}
+  a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="Logo LEVEL UP BAC">
+  <h1>Le lecteur a une nouvelle adresse</h1>
+  <p>Tu vas y être envoyé automatiquement.</p>
+  <a class="btn" id="go" href="https://levelupbac.github.io/">Ouvrir le nouveau lecteur</a>
+  <p>Si tu avais déjà ouvert des livres ici, rouvre tes PDF une fois dans le nouveau lecteur avec ton numéro de commande.</p>
+</main>
+<script>
+  setTimeout(function(){ location.replace(document.getElementById('go').href); }, 5000);
+</script>
+</body>
+</html>
